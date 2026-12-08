@@ -12,14 +12,16 @@ class TasksPage extends StatefulWidget {
   final List<Task> tasks;
   final void Function(String title) onAddTask;
   final void Function(int index) onToggleTask;
+  final void Function(int index)? onDeleteTask;
 
-  // TODO (Feature 1): Add an onDeleteTask function here, like onToggleTask.
+  // TODO (Feature 1): Wire onDeleteTask into TaskTile so users can delete tasks.
 
   const TasksPage({
     super.key,
     required this.tasks,
     required this.onAddTask,
     required this.onToggleTask,
+    this.onDeleteTask,
   });
 
   @override

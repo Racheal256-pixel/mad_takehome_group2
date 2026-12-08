@@ -1,11 +1,16 @@
-// A class that describes ONE task.
-// Every task has a title (String) and a completion status (bool).
+/// Represents a single academic task in StudyFlow.
 class Task {
   String title;
   bool isCompleted;
+  String category;
+  String priority;
+  DateTime? dueDate;
 
-  Task({required this.title, this.isCompleted = false});
-
-  // TODO (Optional): Add more information to a task, for example
-  // a subject (String), a due date (DateTime) or a priority (int).
+  Task({
+    required this.title,
+    this.isCompleted = false,
+    this.category = 'General',
+    this.priority = 'Medium',
+    this.dueDate,
+  });
 }

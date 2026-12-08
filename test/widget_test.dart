@@ -7,7 +7,7 @@ void main() {
   testWidgets('App shows the three sample tasks', (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
 
-    expect(find.text('Student Task Manager'), findsOneWidget);
+    expect(find.text('StudyFlow'), findsOneWidget);
     expect(find.text('Complete Dart assignment'), findsOneWidget);
     expect(find.text('Attend programming class'), findsOneWidget);
     expect(find.text('Read Flutter notes'), findsOneWidget);
