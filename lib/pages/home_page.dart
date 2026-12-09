@@ -1,15 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/task.dart';
+import '../theme/app_theme.dart';
 import 'profile_page.dart';
 import 'progress_page.dart';
 import 'tasks_page.dart';
 
-// The HomePage holds:
-//  - the list of tasks (shared by all the tabs)
-//  - the bottom tab bar
-//
-// It is a StatefulWidget because the tasks and the selected tab change.
+/// Main shell of StudyFlow holding shared task state and bottom navigation.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -18,71 +15,157 @@ class HomePage extends StatefulWidget {
 }
 
 class _HomePageState extends State<HomePage> {
-  // A List of Task objects - the three sample tasks
   final List<Task> tasks = [
-    Task(title: 'Complete Dart assignment'),
-    Task(title: 'Attend programming class'),
-    Task(title: 'Read Flutter notes', isCompleted: true),
+    Task(
+      title: 'Complete Dart assignment',
+      category: 'Assignment',
+      priority: 'High',
+    ),
+    Task(
+      title: 'Attend programming class',
+      category: 'Class',
+      priority: 'Medium',
+    ),
+    Task(
+      title: 'Read Flutter notes',
+      isCompleted: true,
+      category: 'Revision',
+      priority: 'Low',
+    ),
   ];
 
-  // Which tab is showing: 0 = Tasks, 1 = Progress, 2 = Profile (int)
   int selectedTab = 0;
 
-  // Add a new task
-  void addTask(String title) {
-    if (title.isNotEmpty) {
+  void addTask(
+    String title, {
+    String category = 'General',
+    String priority = 'Medium',
+    DateTime? dueDate,
+  }) {
+    final trimmed = title.trim();
+    if (trimmed.isNotEmpty) {
       setState(() {
-        tasks.add(Task(title: title));
+        tasks.add(
+          Task(
+            title: trimmed,
+            category: category,
+            priority: priority,
+            dueDate: dueDate,
+          ),
+        );
       });
     }
   }
 
-  // Mark a task as completed or incomplete
   void toggleTask(int index) {
+    if (index < 0 || index >= tasks.length) return;
     setState(() {
       tasks[index].isCompleted = !tasks[index].isCompleted;
     });
   }
 
-  // TODO (Feature 1): Write a deleteTask(int index) function that removes
-  // the task from the list inside setState(). Then pass it to TasksPage
-  // (see the TODO in tasks_page.dart).
+  void deleteTask(int index) {
+    if (index < 0 || index >= tasks.length) return;
+    setState(() {
+      tasks.removeAt(index);
+    });
+  }
+
+  int get _pendingCount => tasks.where((task) => !task.isCompleted).length;
 
   @override
   Widget build(BuildContext context) {
-    // A List of the pages, one for each tab
     final List<Widget> pages = [
-      TasksPage(tasks: tasks, onAddTask: addTask, onToggleTask: toggleTask),
+      TasksPage(
+        tasks: tasks,
+        onAddTask: addTask,
+        onToggleTask: toggleTask,
+        onDeleteTask: deleteTask,
+      ),
       ProgressPage(tasks: tasks),
       const ProfilePage(),
     ];
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Student Task Manager'),
-        centerTitle: true,
+        titleSpacing: 16,
+        title: Row(
+          children: [
+            Container(
+              padding: const EdgeInsets.all(7),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.16),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: const Icon(
+                Icons.school_rounded,
+                color: Colors.white,
+                size: 20,
+              ),
+            ),
+            const SizedBox(width: 10),
+            const Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Text(AppTheme.appName),
+                Text(
+                  AppTheme.appTagline,
+                  style: TextStyle(
+                    fontSize: 11.5,
+                    fontWeight: FontWeight.w400,
+                    color: Colors.white70,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
       ),
-
-      // Show the page for the selected tab
-      body: pages[selectedTab],
-
-      // The tab bar at the bottom of the screen.
-      // TODO (Optional): Add another tab of your own, e.g. Timetable or Notes.
-      // 1. Create a new file in lib/pages/
-      // 2. Add the page to the "pages" list above
-      // 3. Add a NavigationDestination below
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: selectedTab,
-        onDestinationSelected: (int index) {
-          setState(() {
-            selectedTab = index;
-          });
-        },
-        destinations: const [
-          NavigationDestination(icon: Icon(Icons.checklist), label: 'Tasks'),
-          NavigationDestination(icon: Icon(Icons.bar_chart), label: 'Progress'),
-          NavigationDestination(icon: Icon(Icons.person), label: 'Profile'),
-        ],
+      body: SafeArea(
+        child: pages[selectedTab],
+      ),
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          border: Border(
+            top: BorderSide(color: AppTheme.border),
+          ),
+        ),
+        child: NavigationBar(
+          selectedIndex: selectedTab,
+          onDestinationSelected: (int index) {
+            setState(() {
+              selectedTab = index;
+            });
+          },
+          destinations: [
+            NavigationDestination(
+              icon: Badge(
+                isLabelVisible: _pendingCount > 0,
+                label: Text('$_pendingCount'),
+                backgroundColor: AppTheme.secondary,
+                child: const Icon(Icons.task_alt_outlined),
+              ),
+              selectedIcon: Badge(
+                isLabelVisible: _pendingCount > 0,
+                label: Text('$_pendingCount'),
+                backgroundColor: AppTheme.secondary,
+                child: const Icon(Icons.task_alt_rounded),
+              ),
+              label: 'Tasks',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.insights_outlined),
+              selectedIcon: Icon(Icons.insights_rounded),
+              label: 'Progress',
+            ),
+            const NavigationDestination(
+              icon: Icon(Icons.person_outline_rounded),
+              selectedIcon: Icon(Icons.person_rounded),
+              label: 'Profile',
+            ),
+          ],
+        ),
       ),
     );
   }

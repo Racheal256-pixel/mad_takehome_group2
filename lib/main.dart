@@ -1,19 +1,17 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'pages/home_page.dart';
+import 'theme/app_theme.dart';
 
 // ============================================================
-//  STUDENT TASK MANAGER - STARTER CODE
+//  STUDYFLOW - GROUP 2 STUDENT TASK MANAGER
 // ============================================================
-//  This is where the app starts. The rest of the code is
-//  organised into folders:
-//
-//    lib/models/   -> data classes (what a Task is)
-//    lib/pages/    -> the screens / tabs of the app
-//    lib/widgets/  -> small reusable pieces of the interface
-//
-//  Look for the "TODO" comments in each file - they show where
-//  you will add your new features.
+//  Entry point of the application.
+//  Folder structure:
+//    lib/theme/    -> AppTheme (branding, colours, typography)
+//    lib/models/   -> Data classes (Task)
+//    lib/pages/    -> App screens / tabs (Home, Tasks, Progress, Profile)
+//    lib/widgets/  -> Reusable UI components
 // ============================================================
 
 void main() {
@@ -27,12 +25,8 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Student Task Manager',
-      // TODO (UI): Change the seedColor to give your app its own colours.
-      theme: ThemeData(
-        colorScheme: ColorScheme.fromSeed(seedColor: Colors.blue),
-        useMaterial3: true,
-      ),
+      title: AppTheme.appName,
+      theme: AppTheme.lightTheme,
       home: const HomePage(),
     );
   }
