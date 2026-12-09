@@ -7,25 +7,25 @@ class AppTheme {
   static const String appName = 'StudyFlow';
   static const String appTagline = 'Plan smart. Track progress.';
 
-  // Brand & semantic colours
-  static const Color primary = Color(0xFF4338CA); // Deep Indigo
-  static const Color primaryDark = Color(0xFF312E81);
-  static const Color primarySoft = Color(0xFFE0E7FF);
-  static const Color secondary = Color(0xFF0D9488); // Teal
-  static const Color secondarySoft = Color(0xFFCCFBF1);
-  static const Color success = Color(0xFF059669); // Emerald
-  static const Color successSoft = Color(0xFFD1FAE5);
-  static const Color warning = Color(0xFFD97706); // Amber
+  // Brand & semantic colours (Green & White palette)
+  static const Color primary = Color(0xFF15803D); // Rich Forest Green
+  static const Color primaryDark = Color(0xFF064E3B); // Deep Emerald
+  static const Color primarySoft = Color(0xFFDCFCE7); // Soft Mint
+  static const Color secondary = Color(0xFF10B981); // Fresh Emerald
+  static const Color secondarySoft = Color(0xFFD1FAE5);
+  static const Color success = Color(0xFF16A34A); // Bright Green
+  static const Color successSoft = Color(0xFFDCFCE7);
+  static const Color warning = Color(0xFFD97706); // Warm Amber
   static const Color warningSoft = Color(0xFFFEF3C7);
   static const Color danger = Color(0xFFDC2626); // Rose
   static const Color dangerSoft = Color(0xFFFEE2E2);
 
   // Neutral surfaces & text
-  static const Color scaffoldBackground = Color(0xFFF4F6FB);
+  static const Color scaffoldBackground = Color(0xFFF3FAF5); // Crisp White-Mint
   static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFE2E8F0);
-  static const Color textPrimary = Color(0xFF0F172A);
-  static const Color textSecondary = Color(0xFF475569);
+  static const Color border = Color(0xFFD1E7D8);
+  static const Color textPrimary = Color(0xFF0B2518);
+  static const Color textSecondary = Color(0xFF476354);
 
   // Consistent spacing tokens
   static const double pagePadding = 16.0;
