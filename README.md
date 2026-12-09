@@ -36,6 +36,6 @@ flutter test
 | Name | Reg. No. | GitHub Username | Contribution |
 |---|---|---|---|
 | **Nalweyiso Racheal** *(Group Leader)* | `2025/DSC/0013/SS` | `@Racheal256-pixel` | Repository setup, StudyFlow branding & green/white `AppTheme`, navigation shell & shared task state (`feat/theme-and-shell`), Progress page glassmorphism polish (`feat/progress-page`), PR merges & README |
-| **Namukwaya Vanessa** | `TBD` | `@namukwayavanessa-hub` | Dynamic Progress dashboard with Total/Completed/Pending cards, `LinearProgressIndicator`, encouraging messages, and progress screenshot (`feat/progress-page`) |
+| **Namukwaya Vanessa** | `2025/DSC/0019/SS` | `@namukwayavanessa-hub` | Dynamic Progress dashboard with Total/Completed/Pending cards, `LinearProgressIndicator`, encouraging messages, and progress screenshot (`feat/progress-page`) |
 | **Orishaba Jenipher** | `2025/DSC/0014/SS` | `@jenipherorishaba2-ship-it` | Tasks page upgrades: delete button, live Total & Completed counters, empty-state message, and Tasks screenshot (`feat/tasks-page`) |
 | **Jimia** | `TBD` | `@Jimia18` | Student Profile page using a `Map`, widget tests in `test/widget_test.dart`, and Profile screenshot (`feat/profile-and-tests`) |
