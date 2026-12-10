@@ -287,12 +287,12 @@ class _HomePageState extends State<HomePage>
                 color: AppTheme.primary,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(Icons.school_rounded,
+              child: const Icon(Icons.check_rounded,
                   color: Colors.white, size: 22),
             ),
             const SizedBox(width: 10),
             const Text(
-              'Skooly',
+              AppTheme.appName,
               style: TextStyle(
                 color: Colors.white,
                 fontSize: 22,

@@ -251,7 +251,7 @@ class _ProfilePageState extends State<ProfilePage> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    'Skooly',
+                    AppTheme.appName,
                     style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w800,
