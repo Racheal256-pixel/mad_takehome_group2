@@ -1,31 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Central branding, colour palette, typography, and component theme for StudyFlow.
+/// Central branding, colour palette, typography, and component theme for Skooly.
 class AppTheme {
   AppTheme._();
 
-  static const String appName = 'StudyFlow';
-  static const String appTagline = 'Plan smart. Track progress.';
+  static const String appName = 'Skooly';
 
-  // Brand & semantic colours (Green & White palette)
-  static const Color primary = Color(0xFF15803D); // Rich Forest Green
-  static const Color primaryDark = Color(0xFF064E3B); // Deep Emerald
-  static const Color primarySoft = Color(0xFFDCFCE7); // Soft Mint
-  static const Color secondary = Color(0xFF10B981); // Fresh Emerald
-  static const Color secondarySoft = Color(0xFFD1FAE5);
-  static const Color success = Color(0xFF16A34A); // Bright Green
-  static const Color successSoft = Color(0xFFDCFCE7);
-  static const Color warning = Color(0xFFD97706); // Warm Amber
-  static const Color warningSoft = Color(0xFFFEF3C7);
-  static const Color danger = Color(0xFFDC2626); // Rose
+  // Brand & semantic colours (Black, Red & White palette)
+  static const Color primary = Color(0xFFDC2626); // Crimson Red
+  static const Color primaryDark = Color(0xFF111111); // Rich Black
+  static const Color primarySoft = Color(0xFFFEE2E2); // Soft Blush White
+  static const Color secondary = Color(0xFFB91C1C); // Deep Red
+  static const Color secondarySoft = Color(0xFFFEE2E2);
+  static const Color success = Color(0xFFDC2626); // Accent Red
+  static const Color successSoft = Color(0xFFFEE2E2);
+  static const Color warning = Color(0xFF991B1B); // Dark Red
+  static const Color warningSoft = Color(0xFFFEE2E2);
+  static const Color danger = Color(0xFFB91C1C); // Deep Red
   static const Color dangerSoft = Color(0xFFFEE2E2);
 
   // Neutral surfaces & text
-  static const Color scaffoldBackground = Color(0xFFF3FAF5); // Crisp White-Mint
+  static const Color scaffoldBackground = Color(0xFFFAFAFA); // Crisp Off-White
   static const Color cardSurface = Color(0xFFFFFFFF);
-  static const Color border = Color(0xFFD1E7D8);
-  static const Color textPrimary = Color(0xFF0B2518);
-  static const Color textSecondary = Color(0xFF476354);
+  static const Color border = Color(0xFFE5E7EB);
+  static const Color textPrimary = Color(0xFF111111);
+  static const Color textSecondary = Color(0xFF52525B);
 
   // Consistent spacing tokens
   static const double pagePadding = 16.0;

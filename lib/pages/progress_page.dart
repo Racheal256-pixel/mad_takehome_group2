@@ -1,11 +1,9 @@
-import 'dart:ui' show ImageFilter;
-
 import 'package:material_ui/material_ui.dart';
 
 import '../models/task.dart';
 import '../theme/app_theme.dart';
 
-/// Displays dynamic student task statistics with a green-and-white glass UI.
+/// Classic, minimalist student progress dashboard in Black, Red, and White.
 class ProgressPage extends StatelessWidget {
   final List<Task> tasks;
 
@@ -25,7 +23,7 @@ class ProgressPage extends StatelessWidget {
     return completed;
   }
 
-  ({String title, String message, IconData icon}) _encouragingFeedback({
+  ({String title, String message}) _encouragingFeedback({
     required int totalTasks,
     required int completedTasks,
     required double progress,
@@ -33,35 +31,30 @@ class ProgressPage extends StatelessWidget {
     if (totalTasks == 0) {
       return (
         title: 'Ready to get started?',
-        message: 'Add your first task and begin your productivity journey!',
-        icon: Icons.rocket_launch_rounded,
+        message: 'Add your first task and begin your productivity journey.',
       );
     }
     if (completedTasks == totalTasks) {
       return (
-        title: 'Amazing! All tasks completed!',
-        message: 'You have completed every task. Keep up the excellent work!',
-        icon: Icons.emoji_events_rounded,
+        title: 'All tasks completed',
+        message: 'You have finished every task on your list. Well done.',
       );
     }
     if (progress >= 0.75) {
       return (
-        title: 'Excellent progress!',
-        message: 'You are almost there. Keep pushing towards your goals!',
-        icon: Icons.trending_up_rounded,
+        title: 'Almost there',
+        message: 'Strong momentum. Only a few tasks left to finish.',
       );
     }
     if (progress >= 0.40) {
       return (
-        title: 'Great work!',
-        message: 'You are making good progress. Keep going!',
-        icon: Icons.thumb_up_rounded,
+        title: 'Steady progress',
+        message: 'You are making consistent progress. Keep going.',
       );
     }
     return (
-      title: 'Every step counts!',
-      message: 'Stay focused and complete your tasks one by one.',
-      icon: Icons.lightbulb_rounded,
+      title: 'Every step counts',
+      message: 'Stay focused and work through your tasks one by one.',
     );
   }
 
@@ -107,7 +100,7 @@ class ProgressPage extends StatelessWidget {
               .where((t) => t.category == category && t.isCompleted)
               .length,
           total: tasks.where((t) => t.category == category).length,
-          color: AppTheme.primary,
+          color: AppTheme.primaryDark,
         ),
     ];
   }
@@ -115,11 +108,11 @@ class ProgressPage extends StatelessWidget {
   Color _priorityColor(String priority) {
     switch (priority.toLowerCase()) {
       case 'high':
-        return const Color(0xFF064E3B);
-      case 'medium':
         return AppTheme.primary;
+      case 'medium':
+        return AppTheme.primaryDark;
       default:
-        return AppTheme.secondary;
+        return AppTheme.textSecondary;
     }
   }
 
@@ -140,100 +133,62 @@ class ProgressPage extends StatelessWidget {
     final pendingList = tasks.where((t) => !t.isCompleted).toList();
     final completedList = tasks.where((t) => t.isCompleted).toList();
 
-    return Stack(
-      children: [
-        // Layered green-and-white backdrop so frosted glass blur is clearly visible.
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topCenter,
-                end: Alignment.bottomCenter,
-                stops: [0.0, 0.25, 0.58, 1.0],
-                colors: [
-                  Color(0xFF065F46),
-                  Color(0xFF10B981),
-                  Color(0xFFE8F9F0),
-                  Color(0xFFFFFFFF),
-                ],
+    return ColoredBox(
+      color: AppTheme.scaffoldBackground,
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 640),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 18, 16, 32),
+            children: [
+              _buildHeaderCard(context, progress, percentage),
+              const SizedBox(height: 22),
+              const _SectionLabel(title: 'Task Overview'),
+              const SizedBox(height: 10),
+              _buildStatGrid(
+                totalTasks: totalTasks,
+                completedTasks: completedTasks,
+                pendingTasks: pendingTasks,
               ),
-            ),
+              const SizedBox(height: 14),
+              _buildCompletionCard(
+                progress: progress,
+                percentage: percentage,
+                completedTasks: completedTasks,
+                totalTasks: totalTasks,
+                pendingTasks: pendingTasks,
+              ),
+              const SizedBox(height: 14),
+              _buildEncouragementCard(feedback),
+              const SizedBox(height: 22),
+              const _SectionLabel(title: 'Breakdown'),
+              const SizedBox(height: 10),
+              _buildBreakdowns(),
+              const SizedBox(height: 22),
+              const _SectionLabel(title: 'Task Focus'),
+              const SizedBox(height: 10),
+              _buildTaskStatusSection(
+                pendingList: pendingList,
+                completedList: completedList,
+              ),
+            ],
           ),
         ),
-        const _BackgroundOrb(
-          top: -30,
-          right: -40,
-          size: 180,
-          color: Color(0x55FFFFFF),
-        ),
-        const _BackgroundOrb(
-          top: 170,
-          left: -50,
-          size: 160,
-          color: Color(0x4434D399),
-        ),
-        const _BackgroundOrb(
-          bottom: 60,
-          right: -30,
-          size: 190,
-          color: Color(0x3310B981),
-        ),
-
-        // Centered responsive container for both phones and wider screens.
-        Center(
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 620),
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 28),
-              children: [
-                _buildHeroHeader(context, progress, percentage),
-                const SizedBox(height: 18),
-                const _SectionHeading(title: 'Task Overview'),
-                const SizedBox(height: 10),
-                _buildStatGrid(
-                  totalTasks: totalTasks,
-                  completedTasks: completedTasks,
-                  pendingTasks: pendingTasks,
-                ),
-                const SizedBox(height: 16),
-                _buildCompletionCard(
-                  context: context,
-                  progress: progress,
-                  percentage: percentage,
-                  completedTasks: completedTasks,
-                  totalTasks: totalTasks,
-                  pendingTasks: pendingTasks,
-                ),
-                const SizedBox(height: 16),
-                _buildEncouragementCard(feedback),
-                const SizedBox(height: 18),
-                const _SectionHeading(title: 'Breakdown'),
-                const SizedBox(height: 10),
-                _buildBreakdowns(),
-                const SizedBox(height: 18),
-                const _SectionHeading(title: 'Task Focus'),
-                const SizedBox(height: 10),
-                _buildTaskStatusSection(
-                  pendingList: pendingList,
-                  completedList: completedList,
-                ),
-              ],
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 
-  Widget _buildHeroHeader(
+  Widget _buildHeaderCard(
     BuildContext context,
     double progress,
     int percentage,
   ) {
-    return _GlassCard(
-      tint: Colors.white.withValues(alpha: 0.18),
-      borderColor: Colors.white.withValues(alpha: 0.45),
-      padding: const EdgeInsets.all(18),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: AppTheme.primaryDark,
+        borderRadius: BorderRadius.circular(16),
+      ),
       child: Row(
         children: [
           Expanded(
@@ -243,40 +198,35 @@ class ProgressPage extends StatelessWidget {
                 Text(
                   'My Progress',
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w800,
+                        fontSize: 22,
+                        fontWeight: FontWeight.w700,
                         color: Colors.white,
+                        letterSpacing: -0.2,
                       ),
                 ),
                 const SizedBox(height: 4),
-                Text(
+                const Text(
                   'Track your productivity and achievements.',
                   style: TextStyle(
                     fontSize: 13.5,
-                    color: Colors.white.withValues(alpha: 0.9),
+                    color: Color(0xFFD4D4D8),
                   ),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 14),
-          // Circular completion ring inside a frosted white badge.
-          Container(
-            width: 72,
-            height: 72,
-            padding: const EdgeInsets.all(6),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.94),
-              shape: BoxShape.circle,
-            ),
+          const SizedBox(width: 16),
+          SizedBox(
+            width: 64,
+            height: 64,
             child: Stack(
               alignment: Alignment.center,
               children: [
                 SizedBox.expand(
                   child: CircularProgressIndicator(
                     value: progress,
-                    strokeWidth: 6.5,
-                    backgroundColor: AppTheme.primarySoft,
+                    strokeWidth: 5.5,
+                    backgroundColor: const Color(0xFF27272A),
                     valueColor: const AlwaysStoppedAnimation<Color>(
                       AppTheme.primary,
                     ),
@@ -286,9 +236,9 @@ class ProgressPage extends StatelessWidget {
                 Text(
                   '$percentage%',
                   style: const TextStyle(
-                    fontSize: 14.5,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.primaryDark,
+                    fontSize: 14,
+                    fontWeight: FontWeight.w700,
+                    color: Colors.white,
                   ),
                 ),
               ],
@@ -308,20 +258,20 @@ class ProgressPage extends StatelessWidget {
       (
         title: 'Total Tasks',
         count: totalTasks,
-        icon: Icons.assignment_rounded,
+        icon: Icons.assignment_outlined,
         accent: AppTheme.primaryDark,
       ),
       (
         title: 'Completed',
         count: completedTasks,
-        icon: Icons.check_circle_rounded,
-        accent: AppTheme.success,
+        icon: Icons.check_circle_outline_rounded,
+        accent: AppTheme.primary,
       ),
       (
         title: 'Pending',
         count: pendingTasks,
-        icon: Icons.pending_actions_rounded,
-        accent: const Color(0xFF059669),
+        icon: Icons.schedule_rounded,
+        accent: AppTheme.textSecondary,
       ),
     ];
 
@@ -371,21 +321,12 @@ class ProgressPage extends StatelessWidget {
     required IconData icon,
     required Color accent,
   }) {
-    return _GlassCard(
-      tint: Colors.white.withValues(alpha: 0.78),
-      borderColor: Colors.white.withValues(alpha: 0.85),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    return _ClassicCard(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(
-              color: accent.withValues(alpha: 0.12),
-              borderRadius: BorderRadius.circular(10),
-            ),
-            child: Icon(icon, size: 22, color: accent),
-          ),
+          Icon(icon, size: 20, color: accent),
           const SizedBox(height: 12),
           FittedBox(
             fit: BoxFit.scaleDown,
@@ -394,12 +335,13 @@ class ProgressPage extends StatelessWidget {
               '$count',
               style: TextStyle(
                 fontSize: 26,
-                fontWeight: FontWeight.w800,
+                fontWeight: FontWeight.w700,
                 color: accent,
+                height: 1.1,
               ),
             ),
           ),
-          const SizedBox(height: 2),
+          const SizedBox(height: 4),
           FittedBox(
             fit: BoxFit.scaleDown,
             alignment: Alignment.centerLeft,
@@ -408,8 +350,8 @@ class ProgressPage extends StatelessWidget {
               maxLines: 1,
               style: const TextStyle(
                 fontSize: 12.5,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
+                fontWeight: FontWeight.w500,
+                color: AppTheme.textSecondary,
               ),
             ),
           ),
@@ -419,7 +361,6 @@ class ProgressPage extends StatelessWidget {
   }
 
   Widget _buildCompletionCard({
-    required BuildContext context,
     required double progress,
     required int percentage,
     required int completedTasks,
@@ -428,9 +369,7 @@ class ProgressPage extends StatelessWidget {
   }) {
     const milestones = [25, 50, 75, 100];
 
-    return _GlassCard(
-      tint: Colors.white.withValues(alpha: 0.78),
-      borderColor: Colors.white.withValues(alpha: 0.88),
+    return _ClassicCard(
       padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -441,28 +380,18 @@ class ProgressPage extends StatelessWidget {
                 child: Text(
                   'Overall Completion',
                   style: TextStyle(
-                    fontSize: 17,
+                    fontSize: 16,
                     fontWeight: FontWeight.w700,
                     color: AppTheme.textPrimary,
                   ),
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 12,
-                  vertical: 5,
-                ),
-                decoration: BoxDecoration(
-                  color: AppTheme.primarySoft,
-                  borderRadius: BorderRadius.circular(999),
-                ),
-                child: Text(
-                  '$percentage%',
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.w800,
-                    color: AppTheme.primaryDark,
-                  ),
+              Text(
+                '$percentage%',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.w700,
+                  color: AppTheme.primary,
                 ),
               ),
             ],
@@ -472,8 +401,8 @@ class ProgressPage extends StatelessWidget {
             borderRadius: BorderRadius.circular(999),
             child: LinearProgressIndicator(
               value: progress,
-              minHeight: 13,
-              backgroundColor: AppTheme.primarySoft,
+              minHeight: 8,
+              backgroundColor: const Color(0xFFF1F5F9),
               valueColor: const AlwaysStoppedAnimation<Color>(AppTheme.primary),
             ),
           ),
@@ -482,32 +411,34 @@ class ProgressPage extends StatelessWidget {
             spacing: 8,
             runSpacing: 6,
             alignment: WrapAlignment.spaceBetween,
-            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Text(
-                '$completedTasks out of $totalTasks tasks completed',
-                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.w500,
-                    ),
+                '$completedTasks of $totalTasks tasks completed',
+                style: const TextStyle(
+                  fontSize: 13,
+                  color: AppTheme.textSecondary,
+                ),
               ),
               Text(
                 '$pendingTasks remaining',
                 style: const TextStyle(
-                  fontSize: 12.5,
+                  fontSize: 13,
                   fontWeight: FontWeight.w600,
-                  color: AppTheme.primary,
+                  color: AppTheme.textPrimary,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 14),
-          // Milestone badges that light up as completion increases.
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 14),
+            child: Divider(height: 1, color: AppTheme.border),
+          ),
           Row(
             children: [
               for (int i = 0; i < milestones.length; i++) ...[
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
-                  child: _MilestoneBadge(
+                  child: _MilestoneChip(
                     label: '${milestones[i]}%',
                     reached: totalTasks > 0 && percentage >= milestones[i],
                   ),
@@ -521,53 +452,28 @@ class ProgressPage extends StatelessWidget {
   }
 
   Widget _buildEncouragementCard(
-    ({String title, String message, IconData icon}) feedback,
+    ({String title, String message}) feedback,
   ) {
-    return _GlassCard(
-      tint: const Color(0xFFECFDF5).withValues(alpha: 0.84),
-      borderColor: const Color(0xFFA7F3D0).withValues(alpha: 0.9),
-      padding: const EdgeInsets.all(18),
-      child: Row(
+    return _ClassicCard(
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            padding: const EdgeInsets.all(11),
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.88),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: const Color(0xFFA7F3D0),
-              ),
-            ),
-            child: Icon(
-              feedback.icon,
-              size: 28,
-              color: AppTheme.primary,
+          Text(
+            feedback.title,
+            style: const TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textPrimary,
             ),
           ),
-          const SizedBox(width: 14),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  feedback.title,
-                  style: const TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.w700,
-                    color: AppTheme.primaryDark,
-                  ),
-                ),
-                const SizedBox(height: 5),
-                Text(
-                  feedback.message,
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    height: 1.4,
-                    color: AppTheme.textSecondary,
-                  ),
-                ),
-              ],
+          const SizedBox(height: 4),
+          Text(
+            feedback.message,
+            style: const TextStyle(
+              fontSize: 13.5,
+              height: 1.45,
+              color: AppTheme.textSecondary,
             ),
           ),
         ],
@@ -578,16 +484,14 @@ class ProgressPage extends StatelessWidget {
   Widget _buildBreakdowns() {
     final priorityCard = _BreakdownCard(
       title: 'By Priority',
-      icon: Icons.flag_rounded,
       entries: _priorityBreakdown(),
       emptyText: 'No tasks to group by priority.',
     );
 
     final categoryCard = _BreakdownCard(
       title: 'By Category',
-      icon: Icons.category_rounded,
       entries: _categoryBreakdown(),
-      emptyText: 'No categories yet. Add a task!',
+      emptyText: 'No categories yet.',
     );
 
     return LayoutBuilder(
@@ -618,23 +522,20 @@ class ProgressPage extends StatelessWidget {
     required List<Task> pendingList,
     required List<Task> completedList,
   }) {
-    return _GlassCard(
-      tint: Colors.white.withValues(alpha: 0.8),
-      borderColor: Colors.white.withValues(alpha: 0.9),
-      padding: const EdgeInsets.all(16),
+    return _ClassicCard(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _buildTaskGroupHeader(
-            icon: Icons.schedule_rounded,
             title: 'Up Next (Pending)',
             count: pendingList.length,
             accent: AppTheme.primaryDark,
           ),
           const SizedBox(height: 10),
           if (pendingList.isEmpty)
-            const _EmptyTaskGroupNote(
-              message: 'Nothing pending — you are all caught up!',
+            const _EmptyGroupNote(
+              message: 'No pending tasks. You are all caught up.',
             )
           else
             for (final task in pendingList)
@@ -643,19 +544,18 @@ class ProgressPage extends StatelessWidget {
                 priorityColor: _priorityColor(task.priority),
               ),
           const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
+            padding: EdgeInsets.symmetric(vertical: 14),
             child: Divider(height: 1, color: AppTheme.border),
           ),
           _buildTaskGroupHeader(
-            icon: Icons.task_alt_rounded,
             title: 'Completed Tasks',
             count: completedList.length,
-            accent: AppTheme.success,
+            accent: AppTheme.primary,
           ),
           const SizedBox(height: 10),
           if (completedList.isEmpty)
-            const _EmptyTaskGroupNote(
-              message: 'Complete a task on the Tasks tab to see it here.',
+            const _EmptyGroupNote(
+              message: 'Completed tasks will appear here.',
             )
           else
             for (final task in completedList)
@@ -669,15 +569,12 @@ class ProgressPage extends StatelessWidget {
   }
 
   Widget _buildTaskGroupHeader({
-    required IconData icon,
     required String title,
     required int count,
     required Color accent,
   }) {
     return Row(
       children: [
-        Icon(icon, size: 19, color: accent),
-        const SizedBox(width: 8),
         Expanded(
           child: Text(
             title,
@@ -688,19 +585,12 @@ class ProgressPage extends StatelessWidget {
             ),
           ),
         ),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-          decoration: BoxDecoration(
-            color: accent.withValues(alpha: 0.1),
-            borderRadius: BorderRadius.circular(999),
-          ),
-          child: Text(
-            '$count',
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w700,
-              color: accent,
-            ),
+        Text(
+          '$count',
+          style: TextStyle(
+            fontSize: 13,
+            fontWeight: FontWeight.w700,
+            color: accent,
           ),
         ),
       ],
@@ -708,32 +598,33 @@ class ProgressPage extends StatelessWidget {
   }
 }
 
-class _SectionHeading extends StatelessWidget {
+class _SectionLabel extends StatelessWidget {
   final String title;
 
-  const _SectionHeading({required this.title});
+  const _SectionLabel({required this.title});
 
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 2),
       child: Text(
         title,
         style: const TextStyle(
-          fontSize: 17,
+          fontSize: 15,
           fontWeight: FontWeight.w700,
-          color: AppTheme.primaryDark,
+          color: AppTheme.textPrimary,
+          letterSpacing: 0.1,
         ),
       ),
     );
   }
 }
 
-class _MilestoneBadge extends StatelessWidget {
+class _MilestoneChip extends StatelessWidget {
   final String label;
   final bool reached;
 
-  const _MilestoneBadge({
+  const _MilestoneChip({
     required this.label,
     required this.reached,
   });
@@ -741,34 +632,22 @@ class _MilestoneBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 4),
+      padding: const EdgeInsets.symmetric(vertical: 6),
+      alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: reached
-            ? AppTheme.primary
-            : Colors.white.withValues(alpha: 0.7),
-        borderRadius: BorderRadius.circular(10),
+        color: reached ? AppTheme.primary : const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(8),
         border: Border.all(
           color: reached ? AppTheme.primary : AppTheme.border,
         ),
       ),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Icon(
-            reached ? Icons.check_circle_rounded : Icons.radio_button_unchecked,
-            size: 13,
-            color: reached ? Colors.white : AppTheme.textSecondary,
-          ),
-          const SizedBox(width: 4),
-          Text(
-            label,
-            style: TextStyle(
-              fontSize: 11.5,
-              fontWeight: FontWeight.w700,
-              color: reached ? Colors.white : AppTheme.textSecondary,
-            ),
-          ),
-        ],
+      child: Text(
+        label,
+        style: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w600,
+          color: reached ? Colors.white : AppTheme.textSecondary,
+        ),
       ),
     );
   }
@@ -776,41 +655,31 @@ class _MilestoneBadge extends StatelessWidget {
 
 class _BreakdownCard extends StatelessWidget {
   final String title;
-  final IconData icon;
   final List<({String label, int completed, int total, Color color})> entries;
   final String emptyText;
 
   const _BreakdownCard({
     required this.title,
-    required this.icon,
     required this.entries,
     required this.emptyText,
   });
 
   @override
   Widget build(BuildContext context) {
-    return _GlassCard(
-      tint: Colors.white.withValues(alpha: 0.78),
-      borderColor: Colors.white.withValues(alpha: 0.88),
-      padding: const EdgeInsets.all(16),
+    return _ClassicCard(
+      padding: const EdgeInsets.all(18),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(icon, size: 19, color: AppTheme.primaryDark),
-              const SizedBox(width: 8),
-              Text(
-                title,
-                style: const TextStyle(
-                  fontSize: 15.5,
-                  fontWeight: FontWeight.w700,
-                  color: AppTheme.textPrimary,
-                ),
-              ),
-            ],
+          Text(
+            title,
+            style: const TextStyle(
+              fontSize: 15.5,
+              fontWeight: FontWeight.w700,
+              color: AppTheme.textPrimary,
+            ),
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           if (entries.isEmpty)
             Text(
               emptyText,
@@ -821,7 +690,7 @@ class _BreakdownCard extends StatelessWidget {
             )
           else
             for (int i = 0; i < entries.length; i++) ...[
-              if (i > 0) const SizedBox(height: 10),
+              if (i > 0) const SizedBox(height: 12),
               _BreakdownBarRow(entry: entries[i]),
             ],
         ],
@@ -848,8 +717,8 @@ class _BreakdownBarRow extends StatelessWidget {
             Text(
               entry.label,
               style: const TextStyle(
-                fontSize: 13,
-                fontWeight: FontWeight.w600,
+                fontSize: 13.5,
+                fontWeight: FontWeight.w500,
                 color: AppTheme.textPrimary,
               ),
             ),
@@ -857,19 +726,19 @@ class _BreakdownBarRow extends StatelessWidget {
               '${entry.completed}/${entry.total}',
               style: TextStyle(
                 fontSize: 12.5,
-                fontWeight: FontWeight.w700,
+                fontWeight: FontWeight.w600,
                 color: entry.color,
               ),
             ),
           ],
         ),
-        const SizedBox(height: 5),
+        const SizedBox(height: 6),
         ClipRRect(
           borderRadius: BorderRadius.circular(999),
           child: LinearProgressIndicator(
             value: ratio,
-            minHeight: 7,
-            backgroundColor: AppTheme.primarySoft,
+            minHeight: 6,
+            backgroundColor: const Color(0xFFF1F5F9),
             valueColor: AlwaysStoppedAnimation<Color>(entry.color),
           ),
         ),
@@ -878,7 +747,7 @@ class _BreakdownBarRow extends StatelessWidget {
   }
 }
 
-class _TaskStatusRow extends StatelessWidget {
+class _TaskStatusRow extends StatefulWidget {
   final Task task;
   final Color priorityColor;
 
@@ -888,64 +757,105 @@ class _TaskStatusRow extends StatelessWidget {
   });
 
   @override
+  State<_TaskStatusRow> createState() => _TaskStatusRowState();
+}
+
+class _TaskStatusRowState extends State<_TaskStatusRow> {
+  bool _isHovered = false;
+
+  @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: task.isCompleted
-            ? AppTheme.primarySoft.withValues(alpha: 0.55)
-            : Colors.white.withValues(alpha: 0.85),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(
-          color: task.isCompleted
-              ? const Color(0xFFA7F3D0)
-              : AppTheme.border,
-        ),
-      ),
-      child: Row(
-        children: [
-          Icon(
-            task.isCompleted
-                ? Icons.check_circle_rounded
-                : Icons.radio_button_unchecked_rounded,
-            size: 19,
-            color: task.isCompleted ? AppTheme.success : AppTheme.primary,
+    final task = widget.task;
+    final priorityColor = widget.priorityColor;
+    final dueLabel = task.formattedDueDate;
+
+    return MouseRegion(
+      cursor: SystemMouseCursors.click,
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 150),
+        curve: Curves.easeOut,
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(
+          color: _isHovered
+              ? const Color(0xFFF8FAFC)
+              : (task.isCompleted
+                  ? const Color(0xFFFEF2F2)
+                  : Colors.white),
+          borderRadius: BorderRadius.circular(10),
+          border: Border.all(
+            color: _isHovered
+                ? AppTheme.primary.withValues(alpha: 0.45)
+                : (task.isCompleted
+                    ? const Color(0xFFFECACA)
+                    : AppTheme.border),
           ),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  task.title,
-                  style: TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                    decoration:
-                        task.isCompleted ? TextDecoration.lineThrough : null,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Wrap(
-                  spacing: 6,
-                  runSpacing: 4,
-                  children: [
-                    _MiniTag(
-                      label: task.priority,
-                      color: priorityColor,
+        ),
+        child: Row(
+          children: [
+            Icon(
+              task.isCompleted
+                  ? Icons.check_circle_rounded
+                  : Icons.radio_button_unchecked_rounded,
+              size: 18,
+              color: task.isCompleted
+                  ? AppTheme.primary
+                  : AppTheme.textSecondary,
+            ),
+            const SizedBox(width: 10),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    task.title,
+                    style: TextStyle(
+                      fontSize: 13.5,
+                      fontWeight: FontWeight.w600,
+                      color: AppTheme.textPrimary,
+                      decoration:
+                          task.isCompleted ? TextDecoration.lineThrough : null,
                     ),
-                    _MiniTag(
-                      label: task.category,
-                      color: AppTheme.textSecondary,
+                  ),
+                  const SizedBox(height: 4),
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    children: [
+                      _MiniTag(
+                        label: task.priority,
+                        color: priorityColor,
+                      ),
+                      _MiniTag(
+                        label: task.category,
+                        color: AppTheme.textSecondary,
+                      ),
+                      if (dueLabel != null)
+                        _MiniTag(
+                          label: dueLabel,
+                          color: AppTheme.primaryDark,
+                        ),
+                    ],
+                  ),
+                  if (task.notes.isNotEmpty) ...[
+                    const SizedBox(height: 5),
+                    Text(
+                      task.notes,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 12,
+                        color: AppTheme.textSecondary,
+                      ),
                     ),
                   ],
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -965,8 +875,8 @@ class _MiniTag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.1),
-        borderRadius: BorderRadius.circular(999),
+        color: color.withValues(alpha: 0.08),
+        borderRadius: BorderRadius.circular(6),
       ),
       child: Text(
         label,
@@ -980,111 +890,67 @@ class _MiniTag extends StatelessWidget {
   }
 }
 
-class _EmptyTaskGroupNote extends StatelessWidget {
+class _EmptyGroupNote extends StatelessWidget {
   final String message;
 
-  const _EmptyTaskGroupNote({required this.message});
+  const _EmptyGroupNote({required this.message});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(
-        color: AppTheme.scaffoldBackground,
-        borderRadius: BorderRadius.circular(12),
-      ),
-      child: Text(
-        message,
-        style: const TextStyle(
-          fontSize: 13,
-          color: AppTheme.textSecondary,
-        ),
+    return Text(
+      message,
+      style: const TextStyle(
+        fontSize: 13,
+        color: AppTheme.textSecondary,
       ),
     );
   }
 }
 
-/// Reusable frosted-glass card with backdrop blur, translucent tint, and border.
-class _GlassCard extends StatelessWidget {
+/// Clean classic card with hairline border, soft elevation, and subtle hover lift.
+class _ClassicCard extends StatefulWidget {
   final Widget child;
-  final Color tint;
-  final Color borderColor;
   final EdgeInsetsGeometry padding;
 
-  const _GlassCard({
+  const _ClassicCard({
     required this.child,
-    required this.tint,
-    required this.borderColor,
     required this.padding,
   });
 
   @override
-  Widget build(BuildContext context) {
-    return Container(
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(20),
-        boxShadow: [
-          BoxShadow(
-            color: AppTheme.primaryDark.withValues(alpha: 0.08),
-            blurRadius: 18,
-            offset: const Offset(0, 8),
-          ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(20),
-        child: BackdropFilter(
-          filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
-          child: Container(
-            padding: padding,
-            decoration: BoxDecoration(
-              color: tint,
-              borderRadius: BorderRadius.circular(20),
-              border: Border.all(color: borderColor, width: 1.2),
-            ),
-            child: child,
-          ),
-        ),
-      ),
-    );
-  }
+  State<_ClassicCard> createState() => _ClassicCardState();
 }
 
-/// Soft decorative background circle to enhance the frosted-glass effect.
-class _BackgroundOrb extends StatelessWidget {
-  final double? top;
-  final double? bottom;
-  final double? left;
-  final double? right;
-  final double size;
-  final Color color;
-
-  const _BackgroundOrb({
-    this.top,
-    this.bottom,
-    this.left,
-    this.right,
-    required this.size,
-    required this.color,
-  });
+class _ClassicCardState extends State<_ClassicCard> {
+  bool _isHovered = false;
 
   @override
   Widget build(BuildContext context) {
-    return Positioned(
-      top: top,
-      bottom: bottom,
-      left: left,
-      right: right,
-      child: IgnorePointer(
-        child: Container(
-          width: size,
-          height: size,
-          decoration: BoxDecoration(
-            shape: BoxShape.circle,
-            color: color,
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 160),
+        curve: Curves.easeOut,
+        transform: Matrix4.translationValues(0, _isHovered ? -2 : 0, 0),
+        padding: widget.padding,
+        decoration: BoxDecoration(
+          color: AppTheme.cardSurface,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: _isHovered
+                ? AppTheme.primary.withValues(alpha: 0.45)
+                : AppTheme.border,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: _isHovered ? 0.07 : 0.03),
+              blurRadius: _isHovered ? 16 : 8,
+              offset: Offset(0, _isHovered ? 6 : 2),
+            ),
+          ],
         ),
+        child: widget.child,
       ),
     );
   }

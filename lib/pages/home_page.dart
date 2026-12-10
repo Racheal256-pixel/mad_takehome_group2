@@ -6,7 +6,7 @@ import 'profile_page.dart';
 import 'progress_page.dart';
 import 'tasks_page.dart';
 
-/// Main shell of StudyFlow holding shared task state and bottom navigation.
+/// Main shell of Skooly holding shared task state and bottom navigation.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -20,17 +20,22 @@ class _HomePageState extends State<HomePage> {
       title: 'Complete Dart assignment',
       category: 'Assignment',
       priority: 'High',
+      dueDate: DateTime(2026, 12, 11),
+      notes: 'Review classes, lists, maps, and submit before 5:00 PM.',
     ),
     Task(
       title: 'Attend programming class',
       category: 'Class',
       priority: 'Medium',
+      dueDate: DateTime(2026, 12, 10),
+      notes: 'Bring laptop for Flutter widgets lab.',
     ),
     Task(
       title: 'Read Flutter notes',
       isCompleted: true,
       category: 'Revision',
       priority: 'Low',
+      notes: 'Focus on StatefulWidget and NavigationBar.',
     ),
   ];
 
@@ -41,6 +46,7 @@ class _HomePageState extends State<HomePage> {
     String category = 'General',
     String priority = 'Medium',
     DateTime? dueDate,
+    String notes = '',
   }) {
     final trimmed = title.trim();
     if (trimmed.isNotEmpty) {
@@ -51,6 +57,7 @@ class _HomePageState extends State<HomePage> {
             category: category,
             priority: priority,
             dueDate: dueDate,
+            notes: notes.trim(),
           ),
         );
       });
@@ -71,6 +78,32 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  void updateTask(
+    int index, {
+    String? title,
+    String? category,
+    String? priority,
+    DateTime? dueDate,
+    bool clearDueDate = false,
+    String? notes,
+  }) {
+    if (index < 0 || index >= tasks.length) return;
+    setState(() {
+      final task = tasks[index];
+      if (title != null && title.trim().isNotEmpty) {
+        task.title = title.trim();
+      }
+      if (category != null) task.category = category;
+      if (priority != null) task.priority = priority;
+      if (clearDueDate) {
+        task.dueDate = null;
+      } else if (dueDate != null) {
+        task.dueDate = dueDate;
+      }
+      if (notes != null) task.notes = notes.trim();
+    });
+  }
+
   int get _pendingCount => tasks.where((task) => !task.isCompleted).length;
 
   @override
@@ -81,6 +114,7 @@ class _HomePageState extends State<HomePage> {
         onAddTask: addTask,
         onToggleTask: toggleTask,
         onDeleteTask: deleteTask,
+        onUpdateTask: updateTask,
       ),
       ProgressPage(tasks: tasks),
       const ProfilePage(),
@@ -92,32 +126,27 @@ class _HomePageState extends State<HomePage> {
         title: Row(
           children: [
             Container(
-              padding: const EdgeInsets.all(7),
+              width: 36,
+              height: 36,
               decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.16),
+                color: AppTheme.primary,
                 borderRadius: BorderRadius.circular(10),
               ),
               child: const Icon(
                 Icons.school_rounded,
                 color: Colors.white,
-                size: 20,
+                size: 22,
               ),
             ),
             const SizedBox(width: 10),
-            const Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                Text(AppTheme.appName),
-                Text(
-                  AppTheme.appTagline,
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w400,
-                    color: Colors.white70,
-                  ),
-                ),
-              ],
+            const Text(
+              'Skooly',
+              style: TextStyle(
+                color: Colors.white,
+                fontSize: 22,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 0.5,
+              ),
             ),
           ],
         ),
