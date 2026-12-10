@@ -27,8 +27,13 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
     await tester.enterText(find.byType(TextField).first, 'Revise for exam');
-    await tester.tap(find.text('Add Task'));
+    await tester.tap(find.text('Add'));
     await tester.pump();
+    await tester.scrollUntilVisible(
+      find.text('Revise for exam'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Revise for exam'), findsOneWidget);
   });
 
@@ -36,7 +41,7 @@ void main() {
       (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
     final countBefore = tester.widgetList(find.byType(Checkbox)).length;
-    await tester.tap(find.text('Add Task'));
+    await tester.tap(find.text('Add'));
     await tester.pump();
     final countAfter = tester.widgetList(find.byType(Checkbox)).length;
     expect(countAfter, equals(countBefore));
@@ -60,12 +65,18 @@ void main() {
   testWidgets('A completed task can be unchecked',
       (WidgetTester tester) async {
     await tester.pumpWidget(const MyApp());
-    // 'Read Flutter notes' starts completed (index 2)
-    final checkboxes = find.byType(Checkbox);
-    // tap the third checkbox to uncheck it
-    await tester.tap(checkboxes.at(2));
+    // Scroll down until the 3rd task ('Read Flutter notes') is comfortably visible.
+    await tester.scrollUntilVisible(
+      find.text('Read Flutter notes'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
+    await tester.pumpAndSettle();
+    final completedCheckbox = find.byType(Checkbox).last;
+    expect(tester.widget<Checkbox>(completedCheckbox).value, isTrue);
+    await tester.tap(completedCheckbox);
     await tester.pump();
-    expect(tester.widget<Checkbox>(checkboxes.at(2)).value, isFalse);
+    expect(tester.widget<Checkbox>(completedCheckbox).value, isFalse);
   });
 
   // ─────────────────────────────────────────────────────────────
@@ -157,7 +168,17 @@ void main() {
     await tester.pump();
     expect(find.text('Name'), findsOneWidget);
     expect(find.text('Student ID'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Course'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Course'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Year of Study'),
+      100,
+      scrollable: find.byType(Scrollable).last,
+    );
     expect(find.text('Year of Study'), findsOneWidget);
   });
 

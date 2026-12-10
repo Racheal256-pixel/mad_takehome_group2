@@ -6,7 +6,7 @@ import 'profile_page.dart';
 import 'progress_page.dart';
 import 'tasks_page.dart';
 
-/// Main shell of Skooly holding shared task state and bottom navigation.
+/// Main shell of Skooly — shared task state, bottom nav, transitions, notifications.
 class HomePage extends StatefulWidget {
   const HomePage({super.key});
 
@@ -14,7 +14,9 @@ class HomePage extends StatefulWidget {
   State<HomePage> createState() => _HomePageState();
 }
 
-class _HomePageState extends State<HomePage> {
+class _HomePageState extends State<HomePage>
+    with SingleTickerProviderStateMixin {
+  // ── Task state ─────────────────────────────────────────────────
   final List<Task> tasks = [
     Task(
       title: 'Complete Dart assignment',
@@ -39,10 +41,54 @@ class _HomePageState extends State<HomePage> {
     ),
   ];
 
-  int selectedTab = 0;
+  // ── Tab & animation state ──────────────────────────────────────
+  int _selectedTab = 0;
+  int _previousTab = 0;
+  late final AnimationController _animController;
+  late Animation<double> _fadeAnim;
+  late Animation<Offset> _slideAnim;
 
-  void addTask(
-    String title, {
+  @override
+  void initState() {
+    super.initState();
+    _animController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 280),
+    );
+    _buildAnimations(forward: true);
+    _animController.forward();
+  }
+
+  void _buildAnimations({required bool forward}) {
+    _fadeAnim = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeOut),
+    );
+    // Slide right when going forward (higher index), left when going back
+    final begin = forward ? const Offset(0.06, 0) : const Offset(-0.06, 0);
+    _slideAnim = Tween<Offset>(begin: begin, end: Offset.zero).animate(
+      CurvedAnimation(parent: _animController, curve: Curves.easeOut),
+    );
+  }
+
+  void _switchTab(int index) {
+    if (index == _selectedTab) return;
+    final forward = index > _previousTab;
+    setState(() {
+      _previousTab = _selectedTab;
+      _selectedTab = index;
+    });
+    _buildAnimations(forward: forward);
+    _animController.forward(from: 0);
+  }
+
+  @override
+  void dispose() {
+    _animController.dispose();
+    super.dispose();
+  }
+
+  // ── Task actions ───────────────────────────────────────────────
+  void addTask(String title, {
     String category = 'General',
     String priority = 'Medium',
     DateTime? dueDate,
@@ -51,35 +97,28 @@ class _HomePageState extends State<HomePage> {
     final trimmed = title.trim();
     if (trimmed.isNotEmpty) {
       setState(() {
-        tasks.add(
-          Task(
-            title: trimmed,
-            category: category,
-            priority: priority,
-            dueDate: dueDate,
-            notes: notes.trim(),
-          ),
-        );
+        tasks.add(Task(
+          title: trimmed,
+          category: category,
+          priority: priority,
+          dueDate: dueDate,
+          notes: notes.trim(),
+        ));
       });
     }
   }
 
   void toggleTask(int index) {
     if (index < 0 || index >= tasks.length) return;
-    setState(() {
-      tasks[index].isCompleted = !tasks[index].isCompleted;
-    });
+    setState(() => tasks[index].isCompleted = !tasks[index].isCompleted);
   }
 
   void deleteTask(int index) {
     if (index < 0 || index >= tasks.length) return;
-    setState(() {
-      tasks.removeAt(index);
-    });
+    setState(() => tasks.removeAt(index));
   }
 
-  void updateTask(
-    int index, {
+  void updateTask(int index, {
     String? title,
     String? category,
     String? priority,
@@ -90,9 +129,7 @@ class _HomePageState extends State<HomePage> {
     if (index < 0 || index >= tasks.length) return;
     setState(() {
       final task = tasks[index];
-      if (title != null && title.trim().isNotEmpty) {
-        task.title = title.trim();
-      }
+      if (title != null && title.trim().isNotEmpty) task.title = title.trim();
       if (category != null) task.category = category;
       if (priority != null) task.priority = priority;
       if (clearDueDate) {
@@ -104,11 +141,122 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
-  int get _pendingCount => tasks.where((task) => !task.isCompleted).length;
+  int get _pendingCount => tasks.where((t) => !t.isCompleted).length;
 
+  // ── Notifications ──────────────────────────────────────────────
+  List<_AppNotification> get _notifications {
+    final now = DateTime.now();
+    final notes = <_AppNotification>[];
+
+    for (final task in tasks) {
+      if (!task.isCompleted &&
+          task.dueDate != null &&
+          task.dueDate!.isBefore(now)) {
+        notes.add(_AppNotification(
+          icon: Icons.warning_amber_rounded,
+          color: AppTheme.primary,
+          title: 'Overdue',
+          body: '"${task.title}" was due ${task.formattedDueDate}.',
+        ));
+      }
+    }
+
+    for (final task in tasks) {
+      if (!task.isCompleted && task.dueDate != null) {
+        final d = task.dueDate!;
+        if (d.year == now.year && d.month == now.month && d.day == now.day) {
+          notes.add(_AppNotification(
+            icon: Icons.today_rounded,
+            color: AppTheme.primaryDark,
+            title: 'Due today',
+            body: '"${task.title}" is due today.',
+          ));
+        }
+      }
+    }
+
+    final highPending =
+        tasks.where((t) => !t.isCompleted && t.priority == 'High').length;
+    if (highPending > 0) {
+      notes.add(_AppNotification(
+        icon: Icons.flag_rounded,
+        color: AppTheme.primary,
+        title: 'High priority',
+        body:
+            '$highPending high-priority task${highPending > 1 ? 's' : ''} still pending.',
+      ));
+    }
+
+    if (_pendingCount > 0) {
+      notes.add(_AppNotification(
+        icon: Icons.checklist_rounded,
+        color: AppTheme.primaryDark,
+        title: 'Pending tasks',
+        body:
+            'You have $_pendingCount task${_pendingCount > 1 ? 's' : ''} left to complete.',
+      ));
+    }
+
+    if (notes.isEmpty) {
+      notes.add(const _AppNotification(
+        icon: Icons.check_circle_rounded,
+        color: AppTheme.primary,
+        title: 'All caught up!',
+        body: 'No pending tasks. Great work!',
+      ));
+    }
+
+    return notes;
+  }
+
+  void _showNotifications() {
+    final items = _notifications;
+    showModalBottomSheet<void>(
+      context: context,
+      backgroundColor: AppTheme.cardSurface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+      ),
+      builder: (ctx) => Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 32),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                const Icon(Icons.notifications_rounded,
+                    color: AppTheme.primary, size: 20),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text('Notifications',
+                      style: TextStyle(
+                          fontSize: 17,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textPrimary)),
+                ),
+                TextButton(
+                  onPressed: () => Navigator.pop(ctx),
+                  child: const Text('Close'),
+                ),
+              ],
+            ),
+            const Divider(color: AppTheme.border),
+            const SizedBox(height: 8),
+            for (final n in items) ...[
+              _NotificationRow(notification: n),
+              const SizedBox(height: 10),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  // ── Build ──────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    final List<Widget> pages = [
+    final pages = [
       TasksPage(
         tasks: tasks,
         onAddTask: addTask,
@@ -119,6 +267,13 @@ class _HomePageState extends State<HomePage> {
       ProgressPage(tasks: tasks),
       const ProfilePage(),
     ];
+
+    final alertCount = _notifications
+        .where((n) =>
+            n.title == 'Overdue' ||
+            n.title == 'Due today' ||
+            n.title == 'High priority')
+        .length;
 
     return Scaffold(
       appBar: AppBar(
@@ -132,11 +287,8 @@ class _HomePageState extends State<HomePage> {
                 color: AppTheme.primary,
                 borderRadius: BorderRadius.circular(10),
               ),
-              child: const Icon(
-                Icons.school_rounded,
-                color: Colors.white,
-                size: 22,
-              ),
+              child: const Icon(Icons.school_rounded,
+                  color: Colors.white, size: 22),
             ),
             const SizedBox(width: 10),
             const Text(
@@ -150,48 +302,248 @@ class _HomePageState extends State<HomePage> {
             ),
           ],
         ),
+        actions: [
+          Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                IconButton(
+                  tooltip: 'Notifications',
+                  icon: const Icon(Icons.notifications_outlined,
+                      color: Colors.white),
+                  onPressed: _showNotifications,
+                ),
+                if (alertCount > 0)
+                  Positioned(
+                    top: 8,
+                    right: 8,
+                    child: Container(
+                      width: 16,
+                      height: 16,
+                      decoration: const BoxDecoration(
+                        color: AppTheme.primary,
+                        shape: BoxShape.circle,
+                        border: Border.fromBorderSide(
+                          BorderSide(color: AppTheme.primaryDark, width: 1.5),
+                        ),
+                      ),
+                      child: Center(
+                        child: Text(
+                          '$alertCount',
+                          style: const TextStyle(
+                              fontSize: 9,
+                              fontWeight: FontWeight.w800,
+                              color: Colors.white),
+                        ),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+        ],
       ),
+
+      // ── Animated page body ───────────────────────────────────
       body: SafeArea(
-        child: pages[selectedTab],
-      ),
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          border: Border(
-            top: BorderSide(color: AppTheme.border),
+        child: FadeTransition(
+          opacity: _fadeAnim,
+          child: SlideTransition(
+            position: _slideAnim,
+            child: pages[_selectedTab],
           ),
         ),
-        child: NavigationBar(
-          selectedIndex: selectedTab,
-          onDestinationSelected: (int index) {
-            setState(() {
-              selectedTab = index;
-            });
-          },
-          destinations: [
-            NavigationDestination(
-              icon: Badge(
-                isLabelVisible: _pendingCount > 0,
-                label: Text('$_pendingCount'),
-                backgroundColor: AppTheme.secondary,
-                child: const Icon(Icons.task_alt_outlined),
-              ),
-              selectedIcon: Badge(
-                isLabelVisible: _pendingCount > 0,
-                label: Text('$_pendingCount'),
-                backgroundColor: AppTheme.secondary,
-                child: const Icon(Icons.task_alt_rounded),
-              ),
+      ),
+
+      // ── Left-aligned bottom nav ──────────────────────────────
+      bottomNavigationBar: Container(
+        decoration: const BoxDecoration(
+          color: AppTheme.cardSurface,
+          border: Border(top: BorderSide(color: AppTheme.border)),
+        ),
+        child: Row(
+          children: [
+            _NavItem(
+              icon: Icons.task_alt_outlined,
+              selectedIcon: Icons.task_alt_rounded,
               label: 'Tasks',
+              selected: _selectedTab == 0,
+              badge: _pendingCount > 0 ? '$_pendingCount' : null,
+              onTap: () => _switchTab(0),
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.insights_outlined),
-              selectedIcon: Icon(Icons.insights_rounded),
+            _NavItem(
+              icon: Icons.insights_outlined,
+              selectedIcon: Icons.insights_rounded,
               label: 'Progress',
+              selected: _selectedTab == 1,
+              onTap: () => _switchTab(1),
             ),
-            const NavigationDestination(
-              icon: Icon(Icons.person_outline_rounded),
-              selectedIcon: Icon(Icons.person_rounded),
+            _NavItem(
+              icon: Icons.person_outline_rounded,
+              selectedIcon: Icons.person_rounded,
               label: 'Profile',
+              selected: _selectedTab == 2,
+              onTap: () => _switchTab(2),
+            ),
+            const Expanded(child: SizedBox()),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+// ── Notification data ──────────────────────────────────────────
+
+class _AppNotification {
+  final IconData icon;
+  final Color color;
+  final String title;
+  final String body;
+
+  const _AppNotification({
+    required this.icon,
+    required this.color,
+    required this.title,
+    required this.body,
+  });
+}
+
+class _NotificationRow extends StatelessWidget {
+  final _AppNotification notification;
+  const _NotificationRow({required this.notification});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: notification.color.withValues(alpha: 0.06),
+        borderRadius: BorderRadius.circular(12),
+        border:
+            Border.all(color: notification.color.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Container(
+            padding: const EdgeInsets.all(6),
+            decoration: BoxDecoration(
+              color: notification.color.withValues(alpha: 0.12),
+              borderRadius: BorderRadius.circular(8),
+            ),
+            child: Icon(notification.icon,
+                size: 16, color: notification.color),
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(notification.title,
+                    style: TextStyle(
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700,
+                        color: notification.color)),
+                const SizedBox(height: 2),
+                Text(notification.body,
+                    style: const TextStyle(
+                        fontSize: 12.5,
+                        color: AppTheme.textSecondary,
+                        height: 1.4)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+// ── Left-aligned nav item ──────────────────────────────────────
+
+class _NavItem extends StatelessWidget {
+  final IconData icon;
+  final IconData selectedIcon;
+  final String label;
+  final bool selected;
+  final String? badge;
+  final VoidCallback onTap;
+
+  const _NavItem({
+    required this.icon,
+    required this.selectedIcon,
+    required this.label,
+    required this.selected,
+    required this.onTap,
+    this.badge,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(12),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+        decoration: BoxDecoration(
+          color: selected ? AppTheme.primarySoft : Colors.transparent,
+          borderRadius: BorderRadius.circular(12),
+        ),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Stack(
+              clipBehavior: Clip.none,
+              children: [
+                AnimatedSwitcher(
+                  duration: const Duration(milliseconds: 200),
+                  child: Icon(
+                    selected ? selectedIcon : icon,
+                    key: ValueKey(selected),
+                    color: selected
+                        ? AppTheme.primary
+                        : AppTheme.textSecondary,
+                    size: 24,
+                  ),
+                ),
+                if (badge != null)
+                  Positioned(
+                    top: -4,
+                    right: -8,
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 4, vertical: 1),
+                      decoration: BoxDecoration(
+                        color: AppTheme.secondary,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        badge!,
+                        style: const TextStyle(
+                            fontSize: 9,
+                            fontWeight: FontWeight.w800,
+                            color: Colors.white),
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 3),
+            AnimatedDefaultTextStyle(
+              duration: const Duration(milliseconds: 200),
+              style: TextStyle(
+                fontSize: 11.5,
+                fontWeight:
+                    selected ? FontWeight.w700 : FontWeight.w500,
+                color: selected
+                    ? AppTheme.primary
+                    : AppTheme.textSecondary,
+              ),
+              child: Text(label),
             ),
           ],
         ),

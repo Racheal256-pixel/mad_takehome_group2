@@ -1,5 +1,5 @@
 name: student_task_manager
-description: "Student Task Manager - a starter Flutter project for students."
+description: "Skooly — Student Task Manager by Group 2."
 # The following line prevents the package from being accidentally published to
 # pub.dev using `flutter pub publish`. This is preferred for private packages.
 publish_to: 'none' # Remove this line if you wish to publish to pub.dev

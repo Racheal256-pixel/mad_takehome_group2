@@ -4,7 +4,7 @@ import 'pages/home_page.dart';
 import 'theme/app_theme.dart';
 
 // ============================================================
-//  STUDYFLOW - GROUP 2 STUDENT TASK MANAGER
+//  SKOOLY - GROUP 2 STUDENT TASK MANAGER
 // ============================================================
 //  Entry point of the application.
 //  Folder structure:
@@ -25,7 +25,7 @@ class MyApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: AppTheme.appName,
+      title: 'Skooly',
       theme: AppTheme.lightTheme,
       home: const HomePage(),
     );
