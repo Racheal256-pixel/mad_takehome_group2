@@ -2,14 +2,17 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/task.dart';
 
-// A reusable widget that shows ONE task as a card.
 class TaskTile extends StatelessWidget {
   final Task task;
   final VoidCallback onToggle;
+  final VoidCallback? onDelete;
 
-  // TODO (Feature 1): Add an onDelete function here, like onToggle.
-
-  const TaskTile({super.key, required this.task, required this.onToggle});
+  const TaskTile({
+    super.key,
+    required this.task,
+    required this.onToggle,
+    this.onDelete,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -17,9 +20,7 @@ class TaskTile extends StatelessWidget {
       child: ListTile(
         leading: Checkbox(
           value: task.isCompleted,
-          onChanged: (value) {
-            onToggle();
-          },
+          onChanged: (value) => onToggle(),
         ),
         title: Text(
           task.title,
@@ -29,8 +30,13 @@ class TaskTile extends StatelessWidget {
                 : TextDecoration.none,
           ),
         ),
-        // TODO (Feature 1): Add a delete IconButton here using the
-        // "trailing" property of ListTile, and call onDelete when pressed.
+        trailing: onDelete == null
+            ? null
+            : IconButton(
+                tooltip: 'Delete task',
+                icon: const Icon(Icons.delete_outline, color: Colors.red),
+                onPressed: onDelete,
+              ),
       ),
     );
   }
