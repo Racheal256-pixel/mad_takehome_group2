@@ -353,56 +353,61 @@ class _TasksPageState extends State<TasksPage> {
         SliverToBoxAdapter(
           child: Container(
             width: double.infinity,
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 18),
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 20),
             decoration: const BoxDecoration(
               color: AppTheme.primaryDark,
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Academic Tasks',
-                  style: TextStyle(
-                    fontSize: 20,
-                    fontWeight: FontWeight.w800,
-                    color: Colors.white,
-                    letterSpacing: 0.2,
-                  ),
-                ),
-                const SizedBox(height: 2),
-                Text(
-                  total == 0
-                      ? 'No tasks yet. Add one below.'
-                      : '$done of $total tasks completed',
-                  style: const TextStyle(
-                    fontSize: 13,
-                    color: Color(0xFFD1D5DB),
-                  ),
-                ),
-                const SizedBox(height: 14),
-                // Mini progress bar
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(99),
-                  child: LinearProgressIndicator(
-                    value: progress,
-                    minHeight: 6,
-                    backgroundColor: const Color(0xFF374151),
-                    valueColor:
-                        const AlwaysStoppedAnimation<Color>(AppTheme.primary),
-                  ),
-                ),
-                const SizedBox(height: 10),
-                // Three stat chips
-                Row(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _StatChip(label: 'Total', value: '$total'),
-                    const SizedBox(width: 8),
-                    _StatChip(label: 'Done', value: '$done', highlight: true),
-                    const SizedBox(width: 8),
-                    _StatChip(label: 'Pending', value: '$pending'),
+                    const Text(
+                      'Academic Tasks',
+                      style: TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Colors.white,
+                        letterSpacing: 0.2,
+                      ),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      total == 0
+                          ? 'No tasks yet. Add one below.'
+                          : '$done of $total tasks completed',
+                      style: const TextStyle(
+                        fontSize: 13,
+                        color: Color(0xFFD1D5DB),
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    // Mini progress bar
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(99),
+                      child: LinearProgressIndicator(
+                        value: progress,
+                        minHeight: 6,
+                        backgroundColor: const Color(0xFF374151),
+                        valueColor:
+                            const AlwaysStoppedAnimation<Color>(AppTheme.primary),
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    // Three stat chips
+                    Row(
+                      children: [
+                        _StatChip(label: 'Total', value: '$total'),
+                        const SizedBox(width: 8),
+                        _StatChip(label: 'Done', value: '$done', highlight: true),
+                        const SizedBox(width: 8),
+                        _StatChip(label: 'Pending', value: '$pending'),
+                      ],
+                    ),
                   ],
                 ),
-              ],
+              ),
             ),
           ),
         ),
@@ -410,77 +415,82 @@ class _TasksPageState extends State<TasksPage> {
         // ── Add task row ─────────────────────────────────────────
         SliverToBoxAdapter(
           child: Container(
-            padding: const EdgeInsets.fromLTRB(14, 12, 14, 8),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
             color: const Color(0xFFF3F4F6),
-            child: Column(
-              children: [
-                Row(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: Column(
                   children: [
-                    Expanded(
-                      child: SizedBox(
-                        height: 44,
-                        child: TextField(
-                          controller: _taskCtrl,
-                          decoration: const InputDecoration(
-                            hintText: 'What do you need to do?',
-                            isDense: true,
-                            contentPadding: EdgeInsets.symmetric(
-                                horizontal: 14, vertical: 10),
-                            fillColor: Colors.white,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: SizedBox(
+                            height: 44,
+                            child: TextField(
+                              controller: _taskCtrl,
+                              decoration: const InputDecoration(
+                                hintText: 'What do you need to do?',
+                                isDense: true,
+                                contentPadding: EdgeInsets.symmetric(
+                                    horizontal: 14, vertical: 10),
+                                fillColor: Colors.white,
+                              ),
+                              onSubmitted: (_) => _submit(),
+                            ),
                           ),
-                          onSubmitted: (_) => _submit(),
                         ),
-                      ),
+                        const SizedBox(width: 8),
+                        SizedBox(
+                          height: 44,
+                          child: ElevatedButton(
+                            onPressed: _submit,
+                            style: ElevatedButton.styleFrom(
+                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                            ),
+                            child: const Text('Add'),
+                          ),
+                        ),
+                      ],
                     ),
-                    const SizedBox(width: 8),
-                    SizedBox(
-                      height: 44,
-                      child: ElevatedButton(
-                        onPressed: _submit,
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(horizontal: 16),
-                        ),
-                        child: const Text('Add'),
+                    const SizedBox(height: 8),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _ChipMenu(
+                            icon: Icons.folder_outlined,
+                            label: _category,
+                            options: Task.categories,
+                            onSelected: (v) => setState(() => _category = v),
+                          ),
+                          const SizedBox(width: 6),
+                          _ChipMenu(
+                            icon: Icons.flag_outlined,
+                            label: _priority,
+                            options: Task.priorities,
+                            onSelected: (v) => setState(() => _priority = v),
+                          ),
+                          const SizedBox(width: 6),
+                          _PillBtn(
+                            icon: Icons.calendar_month_rounded,
+                            label: dueText ?? 'Due date',
+                            active: _dueDate != null,
+                            onTap: _pickDate,
+                          ),
+                          const SizedBox(width: 6),
+                          _PillBtn(
+                            icon: Icons.sticky_note_2_outlined,
+                            label: _notes.isEmpty ? 'Notes' : 'Note added',
+                            active: _notes.isNotEmpty,
+                            onTap: _editNotes,
+                          ),
+                        ],
                       ),
                     ),
                   ],
                 ),
-                const SizedBox(height: 8),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: [
-                      _ChipMenu(
-                        icon: Icons.folder_outlined,
-                        label: _category,
-                        options: Task.categories,
-                        onSelected: (v) => setState(() => _category = v),
-                      ),
-                      const SizedBox(width: 6),
-                      _ChipMenu(
-                        icon: Icons.flag_outlined,
-                        label: _priority,
-                        options: Task.priorities,
-                        onSelected: (v) => setState(() => _priority = v),
-                      ),
-                      const SizedBox(width: 6),
-                      _PillBtn(
-                        icon: Icons.calendar_month_rounded,
-                        label: dueText ?? 'Due date',
-                        active: _dueDate != null,
-                        onTap: _pickDate,
-                      ),
-                      const SizedBox(width: 6),
-                      _PillBtn(
-                        icon: Icons.sticky_note_2_outlined,
-                        label: _notes.isEmpty ? 'Notes' : 'Note added',
-                        active: _notes.isNotEmpty,
-                        onTap: _editNotes,
-                      ),
-                    ],
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
         ),
@@ -627,19 +637,26 @@ class _TasksPageState extends State<TasksPage> {
           )
         else
           SliverPadding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-            sliver: SliverList(
-              delegate: SliverChildBuilderDelegate(
-                (ctx, i) {
-                  final idx = indices[i];
-                  return TaskTile(
-                    task: widget.tasks[idx],
-                    onToggle: () => widget.onToggleTask(idx),
-                    onDelete: () => widget.onDeleteTask?.call(idx),
-                    onTap: () => _openDetails(idx),
-                  );
-                },
-                childCount: indices.length,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
+            sliver: SliverToBoxAdapter(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: ListView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: indices.length,
+                    itemBuilder: (ctx, i) {
+                      final idx = indices[i];
+                      return TaskTile(
+                        task: widget.tasks[idx],
+                        onToggle: () => widget.onToggleTask(idx),
+                        onDelete: () => widget.onDeleteTask?.call(idx),
+                        onTap: () => _openDetails(idx),
+                      );
+                    },
+                  ),
+                ),
               ),
             ),
           ),
