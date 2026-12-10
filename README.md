@@ -41,4 +41,4 @@ flutter test
 | **Nalweyiso Racheal** *(Group Leader)* | `2025/DSC/0013/SS` | `@Racheal256-pixel` | Repository setup, Skooly branding & black/red/white `AppTheme`, navigation shell & shared task state (`feat/theme-and-shell`), Progress page classic UI polish (`feat/progress-page`), PR merges & README |
 | **Namukwaya Vanessa** | `2025/DSC/0019/SS` | `@namukwayavanessa-hub` | Dynamic Progress dashboard with Total/Completed/Pending cards, `LinearProgressIndicator`, encouraging messages, and progress screenshot (`feat/progress-page`) |
 | **Orishaba Jenipher** | `2025/DSC/0014/SS` | `@jenipherorishaba2-ship-it` | Tasks page upgrades: delete button, live Total & Completed counters, empty-state message, and Tasks screenshot (`feat/tasks-page`) |
-| **Jimia** | `TBD` | `@Jimia18` | Student Profile page using a `Map` with avatar & inline editing (`feat/profile-and-tests`) |
+| **Jimia** | `2024/DSC/0014/SS` | `@Jimia18` | Student Profile page using a `Map` with avatar & inline editing (`feat/profile-and-tests`) |
