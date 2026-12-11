@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/task.dart';
@@ -345,48 +347,110 @@ class _HomePageState extends State<HomePage>
         ],
       ),
 
-      // ── Animated page body ───────────────────────────────────
+      // ── Left sidebar + page body ─────────────────────────────
       body: SafeArea(
-        child: FadeTransition(
-          opacity: _fadeAnim,
-          child: SlideTransition(
-            position: _slideAnim,
-            child: pages[_selectedTab],
-          ),
-        ),
-      ),
-
-      // ── Left-aligned bottom nav ──────────────────────────────
-      bottomNavigationBar: Container(
-        decoration: const BoxDecoration(
-          color: AppTheme.cardSurface,
-          border: Border(top: BorderSide(color: AppTheme.border)),
-        ),
         child: Row(
           children: [
-            _NavItem(
-              icon: Icons.task_alt_outlined,
-              selectedIcon: Icons.task_alt_rounded,
-              label: 'Tasks',
-              selected: _selectedTab == 0,
-              badge: _pendingCount > 0 ? '$_pendingCount' : null,
-              onTap: () => _switchTab(0),
+            // Glass effect sidebar navigation
+            Container(
+              width: 100,
+              margin: const EdgeInsets.fromLTRB(8, 8, 0, 8),
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.75),
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.white.withValues(alpha: 0.5),
+                  width: 1.5,
+                ),
+                boxShadow: [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.08),
+                    blurRadius: 20,
+                    offset: const Offset(4, 4),
+                  ),
+                ],
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: BackdropFilter(
+                  filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
+                  child: Container(
+                    decoration: BoxDecoration(
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [
+                          Colors.white.withValues(alpha: 0.9),
+                          Colors.white.withValues(alpha: 0.7),
+                        ],
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        const SizedBox(height: 16),
+                        // Logo indicator
+                        Container(
+                          width: 40,
+                          height: 40,
+                          decoration: BoxDecoration(
+                            color: AppTheme.primary,
+                            borderRadius: BorderRadius.circular(12),
+                            boxShadow: [
+                              BoxShadow(
+                                color: AppTheme.primary.withValues(alpha: 0.3),
+                                blurRadius: 8,
+                                offset: const Offset(0, 4),
+                              ),
+                            ],
+                          ),
+                          child: const Icon(Icons.check_rounded,
+                              color: Colors.white, size: 22),
+                        ),
+                        const SizedBox(height: 20),
+                        _NavItem(
+                          icon: Icons.task_alt_outlined,
+                          selectedIcon: Icons.task_alt_rounded,
+                          label: 'Tasks',
+                          selected: _selectedTab == 0,
+                          badge: _pendingCount > 0 ? '$_pendingCount' : null,
+                          onTap: () => _switchTab(0),
+                          vertical: true,
+                        ),
+                        const SizedBox(height: 6),
+                        _NavItem(
+                          icon: Icons.insights_outlined,
+                          selectedIcon: Icons.insights_rounded,
+                          label: 'Progress',
+                          selected: _selectedTab == 1,
+                          onTap: () => _switchTab(1),
+                          vertical: true,
+                        ),
+                        const SizedBox(height: 6),
+                        _NavItem(
+                          icon: Icons.person_outline_rounded,
+                          selectedIcon: Icons.person_rounded,
+                          label: 'Profile',
+                          selected: _selectedTab == 2,
+                          onTap: () => _switchTab(2),
+                          vertical: true,
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+              ),
             ),
-            _NavItem(
-              icon: Icons.insights_outlined,
-              selectedIcon: Icons.insights_rounded,
-              label: 'Progress',
-              selected: _selectedTab == 1,
-              onTap: () => _switchTab(1),
+            
+            // Main content area
+            Expanded(
+              child: FadeTransition(
+                opacity: _fadeAnim,
+                child: SlideTransition(
+                  position: _slideAnim,
+                  child: pages[_selectedTab],
+                ),
+              ),
             ),
-            _NavItem(
-              icon: Icons.person_outline_rounded,
-              selectedIcon: Icons.person_rounded,
-              label: 'Profile',
-              selected: _selectedTab == 2,
-              onTap: () => _switchTab(2),
-            ),
-            const Expanded(child: SizedBox()),
           ],
         ),
       ),

@@ -161,6 +161,16 @@ class ProgressPage extends StatelessWidget {
               const SizedBox(height: 14),
               _buildEncouragementCard(feedback),
               const SizedBox(height: 22),
+              // Weekly Activity Bar Chart
+              const _SectionLabel(title: 'Weekly Activity'),
+              const SizedBox(height: 10),
+              _buildWeeklyBarChart(tasks),
+              const SizedBox(height: 22),
+              // Priority Distribution Bar Chart
+              const _SectionLabel(title: 'Priority Distribution'),
+              const SizedBox(height: 10),
+              _buildPriorityBarChart(tasks),
+              const SizedBox(height: 22),
               const _SectionLabel(title: 'Breakdown'),
               const SizedBox(height: 10),
               _buildBreakdowns(),
@@ -174,6 +184,260 @@ class ProgressPage extends StatelessWidget {
             ],
           ),
         ),
+      ),
+    );
+  }
+
+  /// Build weekly activity bar chart
+  Widget _buildWeeklyBarChart(List<Task> tasks) {
+    final now = DateTime.now();
+    final weekDays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    
+    // Generate simulated weekly data based on task completion
+    final weeklyData = <int, int>{};
+    for (int i = 0; i < 7; i++) {
+      // Simulate data - in real app, you'd track actual completion dates
+      weeklyData[i] = (tasks.where((t) => t.isCompleted).length / 7 * (i + 1) / 7).round();
+    }
+    
+    final maxVal = weeklyData.values.fold(0, (a, b) => a > b ? a : b);
+    final displayMax = maxVal < 5 ? 5 : maxVal;
+
+    return _ClassicCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              const Text(
+                'Tasks Completed This Week',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppTheme.textSecondary,
+                ),
+              ),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                decoration: BoxDecoration(
+                  color: AppTheme.primarySoft,
+                  borderRadius: BorderRadius.circular(20),
+                ),
+                child: Text(
+                  'Total: ${tasks.where((t) => t.isCompleted).length}',
+                  style: const TextStyle(
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                    color: AppTheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 20),
+          // Bar Chart
+          SizedBox(
+            height: 150,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+              crossAxisAlignment: CrossAxisAlignment.end,
+              children: List.generate(7, (index) {
+                final value = weeklyData[index] ?? 0;
+                final barHeight = (value / displayMax) * 100;
+                final isToday = index == (now.weekday - 1);
+                
+                return Flexible(
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    children: [
+                      // Value label
+                      Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                        decoration: BoxDecoration(
+                          color: isToday ? AppTheme.primary : AppTheme.textSecondary,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                        child: Text(
+                          '$value',
+                          style: TextStyle(
+                            fontSize: 10,
+                            fontWeight: FontWeight.w700,
+                            color: isToday ? Colors.white : Colors.white,
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 6),
+                      // Bar
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 500),
+                        curve: Curves.easeOut,
+                        width: 28,
+                        height: barHeight.clamp(8.0, 100.0),
+                        decoration: BoxDecoration(
+                          gradient: LinearGradient(
+                            begin: Alignment.topCenter,
+                            end: Alignment.bottomCenter,
+                            colors: isToday
+                                ? [AppTheme.primary, AppTheme.secondary]
+                                : [const Color(0xFF374151), const Color(0xFF6B7280)],
+                          ),
+                          borderRadius: BorderRadius.circular(6),
+                          boxShadow: isToday
+                              ? [
+                                  BoxShadow(
+                                    color: AppTheme.primary.withValues(alpha: 0.3),
+                                    blurRadius: 8,
+                                    offset: const Offset(0, 4),
+                                  ),
+                                ]
+                              : null,
+                        ),
+                      ),
+                      const SizedBox(height: 8),
+                      // Day label
+                      Text(
+                        weekDays[index],
+                        style: TextStyle(
+                          fontSize: 11,
+                          fontWeight: isToday ? FontWeight.w700 : FontWeight.w500,
+                          color: isToday ? AppTheme.primary : AppTheme.textSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              }),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  /// Build priority distribution bar chart
+  Widget _buildPriorityBarChart(List<Task> tasks) {
+    final priorities = ['High', 'Medium', 'Low'];
+    final colors = [AppTheme.primary, const Color(0xFF2563EB), const Color(0xFF6B7280)];
+    
+    final priorityCounts = <String, int>{};
+    for (final p in priorities) {
+      priorityCounts[p] = tasks.where((t) => t.priority == p).length;
+    }
+    
+    final maxCount = priorityCounts.values.fold(0, (a, b) => a > b ? a : b);
+    final displayMax = maxCount < 5 ? 5 : maxCount;
+
+    return _ClassicCard(
+      padding: const EdgeInsets.all(18),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Tasks by Priority Level',
+            style: TextStyle(
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textSecondary,
+            ),
+          ),
+          const SizedBox(height: 20),
+          // Horizontal Bar Chart
+          Column(
+            children: List.generate(priorities.length, (index) {
+              final priority = priorities[index];
+              final count = priorityCounts[priority] ?? 0;
+              final completed = tasks.where((t) => t.priority == priority && t.isCompleted).length;
+              final barWidth = (count / displayMax) * 200;
+              final completedWidth = (completed / displayMax) * 200;
+              
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 16),
+                child: Row(
+                  children: [
+                    // Label
+                    SizedBox(
+                      width: 60,
+                      child: Text(
+                        priority,
+                        style: TextStyle(
+                          fontSize: 12,
+                          fontWeight: FontWeight.w600,
+                          color: colors[index],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 12),
+                    // Bar container
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Stack(
+                            children: [
+                              // Background bar
+                              Container(
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  color: colors[index].withValues(alpha: 0.15),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ),
+                              // Total bar
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 500),
+                                curve: Curves.easeOut,
+                                width: barWidth.clamp(0.0, 200.0),
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  color: colors[index].withValues(alpha: 0.4),
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ),
+                              // Completed bar
+                              AnimatedContainer(
+                                duration: const Duration(milliseconds: 500),
+                                curve: Curves.easeOut,
+                                width: completedWidth.clamp(0.0, 200.0),
+                                height: 24,
+                                decoration: BoxDecoration(
+                                  color: colors[index],
+                                  borderRadius: BorderRadius.circular(6),
+                                ),
+                              ),
+                            ],
+                          ),
+                          const SizedBox(height: 4),
+                          Row(
+                            children: [
+                              Text(
+                                '$completed completed',
+                                style: TextStyle(
+                                  fontSize: 10,
+                                  color: colors[index],
+                                  fontWeight: FontWeight.w500,
+                                ),
+                              ),
+                              const Spacer(),
+                              Text(
+                                '$count total',
+                                style: const TextStyle(
+                                  fontSize: 10,
+                                  color: AppTheme.textSecondary,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ),
+        ],
       ),
     );
   }

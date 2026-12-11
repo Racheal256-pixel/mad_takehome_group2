@@ -495,131 +495,147 @@ class _TasksPageState extends State<TasksPage> {
           ),
         ),
 
-        // ── List header ──────────────────────────────────────────
+        // ── List header with compact search ─────────────────────────────
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(16, 12, 8, 4),
-            child: Row(
-              children: [
-                const Expanded(
-                  child: Text(
-                    'Task List',
-                    style: TextStyle(
-                      fontSize: 14,
-                      fontWeight: FontWeight.w700,
-                      color: AppTheme.textSecondary,
-                      letterSpacing: 0.5,
-                    ),
-                  ),
-                ),
-                Stack(
-                  clipBehavior: Clip.none,
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 4),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 1000),
+                child: Row(
                   children: [
-                    IconButton(
-                      visualDensity: VisualDensity.compact,
-                      tooltip: 'Filter',
-                      icon: const Icon(Icons.tune_rounded,
-                          color: AppTheme.textSecondary, size: 20),
-                      onPressed: _showFilterSheet,
-                    ),
-                    if (_hasFilter)
-                      Positioned(
-                        right: 6,
-                        top: 6,
-                        child: Container(
-                          width: 7,
-                          height: 7,
-                          decoration: const BoxDecoration(
-                            color: AppTheme.primary,
-                            shape: BoxShape.circle,
-                          ),
+                    const Expanded(
+                      child: Text(
+                        'Task List',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textSecondary,
+                          letterSpacing: 0.5,
                         ),
                       ),
+                    ),
+                    // Compact search input
+                    AnimatedContainer(
+                      duration: const Duration(milliseconds: 200),
+                      width: _showSearch ? 180 : 0,
+                      curve: Curves.easeOut,
+                      child: _showSearch
+                          ? SizedBox(
+                              height: 32,
+                              child: TextField(
+                                controller: _searchCtrl,
+                                autofocus: true,
+                                decoration: const InputDecoration(
+                                  hintText: 'Search...',
+                                  isDense: true,
+                                  contentPadding: EdgeInsets.symmetric(
+                                      horizontal: 10, vertical: 6),
+                                  prefixIcon:
+                                      Icon(Icons.search_rounded, size: 16),
+                                  fillColor: Colors.white,
+                                  border: OutlineInputBorder(
+                                    borderRadius:
+                                        BorderRadius.all(Radius.circular(8)),
+                                  ),
+                                ),
+                                onChanged: (v) => setState(() => _query = v),
+                              ),
+                            )
+                          : null,
+                    ),
+                    const SizedBox(width: 4),
+                    Stack(
+                      clipBehavior: Clip.none,
+                      children: [
+                        IconButton(
+                          visualDensity: VisualDensity.compact,
+                          tooltip: 'Filter',
+                          icon: const Icon(Icons.tune_rounded,
+                              color: AppTheme.textSecondary, size: 20),
+                          onPressed: _showFilterSheet,
+                        ),
+                        if (_hasFilter)
+                          Positioned(
+                            right: 6,
+                            top: 6,
+                            child: Container(
+                              width: 7,
+                              height: 7,
+                              decoration: const BoxDecoration(
+                                color: AppTheme.primary,
+                                shape: BoxShape.circle,
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      tooltip: _showSearch ? 'Close search' : 'Search',
+                      icon: Icon(
+                        _showSearch ? Icons.close_rounded : Icons.search_rounded,
+                        color: AppTheme.textSecondary,
+                        size: 20,
+                      ),
+                      onPressed: () => setState(() {
+                        _showSearch = !_showSearch;
+                        if (!_showSearch) {
+                          _searchCtrl.clear();
+                          _query = '';
+                        }
+                      }),
+                    ),
                   ],
-                ),
-                IconButton(
-                  visualDensity: VisualDensity.compact,
-                  tooltip: _showSearch ? 'Close search' : 'Search',
-                  icon: Icon(
-                    _showSearch ? Icons.close_rounded : Icons.search_rounded,
-                    color: AppTheme.textSecondary,
-                    size: 20,
-                  ),
-                  onPressed: () => setState(() {
-                    _showSearch = !_showSearch;
-                    if (!_showSearch) {
-                      _searchCtrl.clear();
-                      _query = '';
-                    }
-                  }),
-                ),
-              ],
-            ),
-          ),
-        ),
-
-        // ── Search bar (compact) ─────────────────────────────────
-        if (_showSearch)
-          SliverToBoxAdapter(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: SizedBox(
-                height: 40,
-                child: TextField(
-                  controller: _searchCtrl,
-                  autofocus: true,
-                  decoration: const InputDecoration(
-                    hintText: 'Search tasks...',
-                    isDense: true,
-                    contentPadding:
-                        EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    prefixIcon: Icon(Icons.search_rounded, size: 18),
-                    fillColor: Colors.white,
-                  ),
-                  onChanged: (v) => setState(() => _query = v),
                 ),
               ),
             ),
           ),
+        ),
 
         // ── Active filter chips ──────────────────────────────────
         if (_hasFilter)
           SliverToBoxAdapter(
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
-              child: SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    if (_filterStatus != 'All')
-                      _ActiveChip(
-                          label: _filterStatus,
-                          onRemove: () =>
-                              setState(() => _filterStatus = 'All')),
-                    if (_filterCategory != 'All') ...[
-                      const SizedBox(width: 6),
-                      _ActiveChip(
-                          label: _filterCategory,
-                          onRemove: () =>
-                              setState(() => _filterCategory = 'All')),
-                    ],
-                    if (_filterPriority != 'All') ...[
-                      const SizedBox(width: 6),
-                      _ActiveChip(
-                          label: _filterPriority,
-                          onRemove: () =>
-                              setState(() => _filterPriority = 'All')),
-                    ],
-                    const SizedBox(width: 8),
-                    GestureDetector(
-                      onTap: _resetFilters,
-                      child: const Text('Clear all',
-                          style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                              color: AppTheme.primary)),
+              padding: const EdgeInsets.fromLTRB(24, 0, 24, 8),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: SingleChildScrollView(
+                    scrollDirection: Axis.horizontal,
+                    child: Row(
+                      children: [
+                        if (_filterStatus != 'All')
+                          _ActiveChip(
+                              label: _filterStatus,
+                              onRemove: () =>
+                                  setState(() => _filterStatus = 'All')),
+                        if (_filterCategory != 'All') ...[
+                          const SizedBox(width: 6),
+                          _ActiveChip(
+                              label: _filterCategory,
+                              onRemove: () =>
+                                  setState(() => _filterCategory = 'All')),
+                        ],
+                        if (_filterPriority != 'All') ...[
+                          const SizedBox(width: 6),
+                          _ActiveChip(
+                              label: _filterPriority,
+                              onRemove: () =>
+                                  setState(() => _filterPriority = 'All')),
+                        ],
+                        const SizedBox(width: 8),
+                        GestureDetector(
+                          onTap: _resetFilters,
+                          child: const Text('Clear all',
+                              style: TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                  color: AppTheme.primary)),
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -660,7 +676,199 @@ class _TasksPageState extends State<TasksPage> {
               ),
             ),
           ),
+
+        // ── Quick Stats Section ───────────────────────────────────
+        if (total > 0)
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 16, 24, 24),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 1000),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const SizedBox(height: 8),
+                      const Text(
+                        'Quick Stats',
+                        style: TextStyle(
+                          fontSize: 14,
+                          fontWeight: FontWeight.w700,
+                          color: AppTheme.textSecondary,
+                          letterSpacing: 0.5,
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      _QuickStatsGrid(tasks: widget.tasks),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
       ],
+    );
+  }
+}
+
+// ── Quick Stats Grid Widget ─────────────────────────────────────
+
+class _QuickStatsGrid extends StatelessWidget {
+  final List<Task> tasks;
+
+  const _QuickStatsGrid({required this.tasks});
+
+  @override
+  Widget build(BuildContext context) {
+    final highPriority = tasks.where((t) => t.priority == 'High' && !t.isCompleted).length;
+    final dueToday = tasks.where((t) {
+      if (t.dueDate == null || t.isCompleted) return false;
+      final now = DateTime.now();
+      return t.dueDate!.year == now.year &&
+          t.dueDate!.month == now.month &&
+          t.dueDate!.day == now.day;
+    }).length;
+    final overdue = tasks.where((t) {
+      if (t.dueDate == null || t.isCompleted) return false;
+      return t.dueDate!.isBefore(DateTime.now());
+    }).length;
+    final completedToday = tasks.where((t) {
+      // Since we don't have completion time, we'll show total completed
+      return t.isCompleted;
+    }).length;
+
+    return Row(
+      children: [
+        Expanded(
+          child: _StatCard(
+            icon: Icons.flag_rounded,
+            iconColor: AppTheme.primary,
+            label: 'High Priority',
+            value: highPriority,
+            subtitle: 'pending',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _StatCard(
+            icon: Icons.today_rounded,
+            iconColor: const Color(0xFF2563EB),
+            label: 'Due Today',
+            value: dueToday,
+            subtitle: 'tasks',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _StatCard(
+            icon: Icons.warning_amber_rounded,
+            iconColor: const Color(0xFFD97706),
+            label: 'Overdue',
+            value: overdue,
+            subtitle: 'tasks',
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _StatCard(
+            icon: Icons.check_circle_rounded,
+            iconColor: const Color(0xFF059669),
+            label: 'Completed',
+            value: completedToday,
+            subtitle: 'total',
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _StatCard extends StatefulWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String label;
+  final int value;
+  final String subtitle;
+
+  const _StatCard({
+    required this.icon,
+    required this.iconColor,
+    required this.label,
+    required this.value,
+    required this.subtitle,
+  });
+
+  @override
+  State<_StatCard> createState() => _StatCardState();
+}
+
+class _StatCardState extends State<_StatCard> {
+  bool _isHovered = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return MouseRegion(
+      onEnter: (_) => setState(() => _isHovered = true),
+      onExit: (_) => setState(() => _isHovered = false),
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 200),
+        curve: Curves.easeOut,
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: _isHovered
+                ? widget.iconColor.withValues(alpha: 0.4)
+                : AppTheme.border,
+          ),
+          boxShadow: [
+            BoxShadow(
+              color: Colors.black.withValues(alpha: _isHovered ? 0.08 : 0.03),
+              blurRadius: _isHovered ? 12 : 6,
+              offset: const Offset(0, 3),
+            ),
+          ],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: widget.iconColor.withValues(alpha: 0.1),
+                borderRadius: BorderRadius.circular(10),
+              ),
+              child: Icon(widget.icon, size: 18, color: widget.iconColor),
+            ),
+            const SizedBox(height: 12),
+            Text(
+              '${widget.value}',
+              style: TextStyle(
+                fontSize: 24,
+                fontWeight: FontWeight.w800,
+                color: widget.iconColor,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              widget.label,
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+                color: AppTheme.textPrimary,
+              ),
+            ),
+            Text(
+              widget.subtitle,
+              style: const TextStyle(
+                fontSize: 11,
+                color: AppTheme.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }
