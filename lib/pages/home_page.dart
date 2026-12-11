@@ -441,6 +441,15 @@ class _HomePageState extends State<HomePage>
               ),
             ),
             
+            // White vertical divider line
+            const VerticalDivider(
+              width: 1,
+              thickness: 1,
+              color: Colors.white,
+              indent: 16,
+              endIndent: 16,
+            ),
+            
             // Main content area
             Expanded(
               child: FadeTransition(

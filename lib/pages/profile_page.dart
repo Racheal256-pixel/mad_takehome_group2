@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:image_picker/image_picker.dart';
 
@@ -23,10 +24,9 @@ class _ProfilePageState extends State<ProfilePage> {
     'Year of Study': 'Year 1',
   };
 
-  // Profile photo path
+  // Profile photo - supports both file path (mobile) and bytes (web)
   String? _profilePhotoPath;
-
-  // Image picker
+  Uint8List? _profilePhotoBytes;
   final ImagePicker _picker = ImagePicker();
 
   // Icon for each profile field
@@ -45,9 +45,19 @@ class _ProfilePageState extends State<ProfilePage> {
       imageQuality: 85,
     );
     if (image != null) {
-      setState(() {
-        _profilePhotoPath = image.path;
-      });
+      // For web, read as bytes. For mobile, use path
+      if (kIsWeb) {
+        final bytes = await image.readAsBytes();
+        setState(() {
+          _profilePhotoBytes = bytes;
+          _profilePhotoPath = null;
+        });
+      } else {
+        setState(() {
+          _profilePhotoPath = image.path;
+          _profilePhotoBytes = null;
+        });
+      }
     }
   }
 
@@ -59,9 +69,18 @@ class _ProfilePageState extends State<ProfilePage> {
       imageQuality: 85,
     );
     if (image != null) {
-      setState(() {
-        _profilePhotoPath = image.path;
-      });
+      if (kIsWeb) {
+        final bytes = await image.readAsBytes();
+        setState(() {
+          _profilePhotoBytes = bytes;
+          _profilePhotoPath = null;
+        });
+      } else {
+        setState(() {
+          _profilePhotoPath = image.path;
+          _profilePhotoBytes = null;
+        });
+      }
     }
   }
 
@@ -105,7 +124,7 @@ class _ProfilePageState extends State<ProfilePage> {
                     _takePhoto();
                   },
                 ),
-                if (_profilePhotoPath != null)
+                if (_profilePhotoPath != null || _profilePhotoBytes != null)
                   _PhotoOption(
                     icon: Icons.delete_rounded,
                     label: 'Remove',
@@ -114,6 +133,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       Navigator.pop(ctx);
                       setState(() {
                         _profilePhotoPath = null;
+                        _profilePhotoBytes = null;
                       });
                     },
                   ),
@@ -230,27 +250,35 @@ class _ProfilePageState extends State<ProfilePage> {
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
                         border: Border.all(color: Colors.white, width: 4),
-                        image: _profilePhotoPath != null
-                            ? DecorationImage(
-                                image: FileImage(File(_profilePhotoPath!)),
-                                fit: BoxFit.cover,
-                              )
-                            : null,
                         color: AppTheme.primary,
                       ),
-                      child: _profilePhotoPath == null
-                          ? Center(
-                              child: Text(
-                                _initials,
-                                style: const TextStyle(
-                                  fontSize: 38,
-                                  fontWeight: FontWeight.w800,
-                                  color: Colors.white,
-                                  letterSpacing: 1,
-                                ),
-                              ),
-                            )
-                          : null,
+                      child: ClipOval(
+                        child: _profilePhotoBytes != null
+                            ? Image.memory(
+                                _profilePhotoBytes!,
+                                fit: BoxFit.cover,
+                                width: 110,
+                                height: 110,
+                              )
+                            : _profilePhotoPath != null
+                                ? Image.file(
+                                    File(_profilePhotoPath!),
+                                    fit: BoxFit.cover,
+                                    width: 110,
+                                    height: 110,
+                                  )
+                                : Center(
+                                    child: Text(
+                                      _initials,
+                                      style: const TextStyle(
+                                        fontSize: 38,
+                                        fontWeight: FontWeight.w800,
+                                        color: Colors.white,
+                                        letterSpacing: 1,
+                                      ),
+                                    ),
+                                  ),
+                      ),
                     ),
                   ),
                 ),
@@ -260,7 +288,9 @@ class _ProfilePageState extends State<ProfilePage> {
                   onPressed: _showPhotoOptions,
                   icon: const Icon(Icons.edit_rounded, size: 16),
                   label: Text(
-                    _profilePhotoPath == null ? 'Add Photo' : 'Change Photo',
+                    (_profilePhotoPath == null && _profilePhotoBytes == null) 
+                        ? 'Add Photo' 
+                        : 'Change Photo',
                     style: const TextStyle(fontSize: 12),
                   ),
                   style: TextButton.styleFrom(
