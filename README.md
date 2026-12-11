@@ -27,12 +27,21 @@ flutter test
 ## Screenshots
 
 ### Tasks Tab
-![Tasks tab](screenshots/tasks.png)
+![Tasks tab](screenshots/Tasks.png)
 
 ### Progress Tab
-![Progress tab](screenshots/progress.png)
+![Progress tab](screenshots/Progress.png)
 
-*(Screenshot for `screenshots/profile.png` will be added once Jimia's branch is merged.)*
+### Progress Tab (Phone View)
+![Progress Phone](screenshots/Progress-Phone.png)
+
+### Profile Tab
+![Profile tab](screenshots/Profile.png)
+
+### Team Profile Screenshots
+| Racheal | Jenipher | Vanessa |
+|---------|----------|---------|
+| ![Profile Racheal](screenshots/Profile-racheal.png) | ![Profile Jenipher](screenshots/Profile-jenipher.png) | ![Profile Van](screenshots/Profile-Van.png) |
 
 ## Group 2 Members & Contributions
 
